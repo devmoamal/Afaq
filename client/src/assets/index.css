@@ -1,0 +1,55 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-surface: var(--surface);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface-muted: var(--surface-muted);
+  --color-inverse: var(--inverse);
+  --color-inverse-soft: var(--inverse-soft);
+  --color-border: var(--border);
+}
+
+@layer base {
+  :root {
+    --brand: #2563eb;
+    --brand-hover: #1d4ed8;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --surface-muted: #f1f5f9;
+    --inverse: #0f172a;
+    --inverse-soft: #334155;
+    --border: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+  }
+
+  .dark {
+    --brand: #3b82f6;
+    --brand-hover: #60a5fa;
+    --surface: #020617;
+    --surface-soft: #0f172a;
+    --surface-muted: #1e293b;
+    --inverse: #f8fafc;
+    --inverse-soft: #cbd5e1;
+    --border: #1e293b;
+    --text-primary: #f8fafc;
+    --text-secondary: #94a3b8;
+  }
+  
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+  
+  html {
+    -webkit-font-smoothing: antialiased;
+  }
+  
+  body {
+    background-color: var(--surface);
+    color: var(--text-primary);
+  }
+}
