@@ -1,6 +1,6 @@
 import { db } from "@/db";
-import { flights } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { flightsTable, tripsTable, aircraftsTable } from "@/db/schema";
+import { eq, and, gte, lt, sql } from "drizzle-orm";
 import type { createFlightSchema, updateFlightSchema } from "@afaq/shared";
 import type { z } from "zod";
 
@@ -9,26 +9,78 @@ type UpdateFlight = z.infer<typeof updateFlightSchema>;
 
 export const flightRepository = {
   async findAll() {
-    return db.select().from(flights);
+    return db
+      .select()
+      .from(flightsTable)
+      .leftJoin(tripsTable, eq(flightsTable.tripId, tripsTable.id))
+      .leftJoin(aircraftsTable, eq(flightsTable.aircraftId, aircraftsTable.id));
   },
 
   async findById(id: number) {
-    const result = await db.select().from(flights).where(eq(flights.id, id)).limit(1);
+    const result = await db
+      .select()
+      .from(flightsTable)
+      .leftJoin(tripsTable, eq(flightsTable.tripId, tripsTable.id))
+      .leftJoin(aircraftsTable, eq(flightsTable.aircraftId, aircraftsTable.id))
+      .where(eq(flightsTable.id, id))
+      .limit(1);
     return result[0] ?? null;
   },
 
+  async findRawById(id: number) {
+    const result = await db.select().from(flightsTable).where(eq(flightsTable.id, id)).limit(1);
+    return result[0] ?? null;
+  },
+
+  async search(origin: string, destination: string, date: string) {
+    const dayStart = new Date(`${date}T00:00:00.000Z`);
+    const dayEnd = new Date(`${date}T23:59:59.999Z`);
+
+    return db
+      .select()
+      .from(flightsTable)
+      .innerJoin(tripsTable, eq(flightsTable.tripId, tripsTable.id))
+      .innerJoin(aircraftsTable, eq(flightsTable.aircraftId, aircraftsTable.id))
+      .where(
+        and(
+          eq(sql`LOWER(${tripsTable.origin})`, origin.toLowerCase()),
+          eq(sql`LOWER(${tripsTable.destination})`, destination.toLowerCase()),
+          gte(flightsTable.departureTime, dayStart),
+          lt(flightsTable.departureTime, dayEnd),
+          eq(flightsTable.status, "scheduled"),
+        ),
+      );
+  },
+
   async create(data: CreateFlight) {
-    const result = await db.insert(flights).values(data).returning();
+    const result = await db.insert(flightsTable).values({
+      ...data,
+      departureTime: new Date(data.departureTime),
+      arrivalTime: new Date(data.arrivalTime),
+      price: String(data.price),
+    }).returning();
     return result[0];
   },
 
   async update(id: number, data: UpdateFlight) {
-    const result = await db.update(flights).set(data).where(eq(flights.id, id)).returning();
+    const updateData: Record<string, unknown> = { ...data };
+    if (data.departureTime) updateData.departureTime = new Date(data.departureTime);
+    if (data.arrivalTime) updateData.arrivalTime = new Date(data.arrivalTime);
+    if (data.price !== undefined) updateData.price = String(data.price);
+
+    const result = await db.update(flightsTable).set(updateData).where(eq(flightsTable.id, id)).returning();
     return result[0] ?? null;
   },
 
   async delete(id: number) {
-    const result = await db.delete(flights).where(eq(flights.id, id)).returning();
+    const result = await db.delete(flightsTable).where(eq(flightsTable.id, id)).returning();
     return result[0] ?? null;
+  },
+
+  async decrementSeats(id: number, count: number) {
+    await db
+      .update(flightsTable)
+      .set({ availableSeats: sql`${flightsTable.availableSeats} - ${count}` })
+      .where(eq(flightsTable.id, id));
   },
 };

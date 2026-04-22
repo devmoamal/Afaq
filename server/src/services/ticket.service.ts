@@ -1,22 +1,20 @@
 import { ticketRepository } from "@/repositories/ticket.repository";
-import { NotFoundError, BadRequestError } from "@/lib/error";
+import { BadRequestError } from "@/lib/error";
+import { ensureExists, paginateResponse } from "@/utils";
 
 export const ticketService = {
   async getAll(page: number, limit: number) {
     const { data, total } = await ticketRepository.findAll(page, limit);
-    return {
-      data,
-      total,
-      page,
-      limit,
-      totalPages: Math.ceil(total / limit),
-    };
+    return paginateResponse(data, total, page, limit);
   },
 
   async cancel(id: number) {
     const ticket = await ticketRepository.findById(id);
-    if (!ticket) throw new NotFoundError(`Ticket ${id} not found`);
-    if (ticket.status === "cancelled") throw new BadRequestError("Ticket is already cancelled");
+    ensureExists(ticket, "Ticket", id);
+
+    if (ticket!.status === "cancelled") {
+      throw new BadRequestError("Ticket is already cancelled");
+    }
 
     return ticketRepository.cancel(id);
   },

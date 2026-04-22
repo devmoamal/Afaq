@@ -1,5 +1,5 @@
 import { flightRepository } from "@/repositories/flight.repository";
-import { NotFoundError } from "@/lib/error";
+import { ensureExists } from "@/utils/assertions";
 import type { createFlightSchema, updateFlightSchema } from "@afaq/shared";
 import type { z } from "zod";
 
@@ -13,8 +13,11 @@ export const flightService = {
 
   async getById(id: number) {
     const flight = await flightRepository.findById(id);
-    if (!flight) throw new NotFoundError(`Flight ${id} not found`);
-    return flight;
+    return ensureExists(flight, "Flight", id);
+  },
+
+  async searchPublic(origin: string, destination: string, date: string) {
+    return flightRepository.search(origin, destination, date);
   },
 
   async create(data: CreateFlight) {
@@ -23,13 +26,11 @@ export const flightService = {
 
   async update(id: number, data: UpdateFlight) {
     const flight = await flightRepository.update(id, data);
-    if (!flight) throw new NotFoundError(`Flight ${id} not found`);
-    return flight;
+    return ensureExists(flight, "Flight", id);
   },
 
   async delete(id: number) {
     const flight = await flightRepository.delete(id);
-    if (!flight) throw new NotFoundError(`Flight ${id} not found`);
-    return flight;
+    return ensureExists(flight, "Flight", id);
   },
 };

@@ -13,17 +13,10 @@ const envSchema = z.object({
   PORT: z.string().transform(Number).default(3000),
 
   // Database
-  POSTGRESQL_URL: isProduction
-    ? z.string().min(1, "POSTGRESQL_URL is required")
-    : z
-        .string()
-        .min(1)
-        .default("postgres://postgres:postgres@localhost:5432/Afaq"),
+  POSTGRESQL_URL: z.string().min(1, "POSTGRESQL_URL is required"),
 
   // JWT
-  JWT_SECRET: isProduction
-    ? z.string().min(32, "JWT_SECRET must be at least 32 characters")
-    : z.string().default("afaq-dev-secret-key-please-change-in-production"),
+  JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters")
 });
 
 const parse = envSchema.safeParse(process.env);
