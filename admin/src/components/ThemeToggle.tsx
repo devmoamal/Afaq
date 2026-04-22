@@ -5,7 +5,6 @@ export function ThemeToggle() {
   const [isDark, setIsDark] = useState(false);
 
   useEffect(() => {
-    // Check initial state
     if (
       localStorage.theme === "dark" ||
       (!("theme" in localStorage) &&
@@ -35,10 +34,10 @@ export function ThemeToggle() {
   return (
     <button
       onClick={toggleTheme}
-      className="p-2 rounded-full bg-surface-muted hover:bg-surface-soft text-text-secondary transition-colors"
+      className="p-2.5 rounded-xl border border-border bg-surface text-text-secondary hover:text-primary transition-colors duration-200"
       aria-label="Toggle theme"
     >
-      {isDark ? <Sun size={18} /> : <Moon size={18} />}
+      {isDark ? <Sun size={18} strokeWidth={2.5} /> : <Moon size={18} strokeWidth={2.5} />}
     </button>
   );
 }
