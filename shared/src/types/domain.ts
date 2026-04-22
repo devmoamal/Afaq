@@ -1,4 +1,4 @@
-import type { FlightInstanceStatus, TicketStatus } from "../validations";
+import type { FlightStatus, TicketStatus } from "../validations";
 
 export type Aircraft = {
   id: number;
@@ -6,7 +6,7 @@ export type Aircraft = {
   totalSeats: number;
 };
 
-export type Flight = {
+export type Trip = {
   id: number;
   flightNumber: string;
   origin: string;
@@ -14,19 +14,19 @@ export type Flight = {
   durationMinutes: number;
 };
 
-export type FlightInstance = {
+export type Flight = {
   id: number;
-  flightId: number;
+  tripId: number;
   aircraftId: number;
   departureTime: string;
   arrivalTime: string;
   price: number;
   availableSeats: number;
-  status: FlightInstanceStatus;
+  status: FlightStatus;
 };
 
-export type FlightInstanceWithDetails = FlightInstance & {
-  flight: Flight;
+export type FlightWithDetails = Flight & {
+  trip: Trip;
   aircraft: Aircraft;
 };
 
@@ -46,7 +46,7 @@ export type BookingWithTickets = Booking & {
 export type Ticket = {
   id: number;
   bookingId: number;
-  flightInstanceId: number;
+  flightId: number;
   passengerName: string;
   seatNumber: string | null;
   price: number;
@@ -55,7 +55,7 @@ export type Ticket = {
 
 export type TicketWithDetails = Ticket & {
   booking: Booking;
-  flightInstance: FlightInstance & { flight: Flight };
+  flight: Flight & { trip: Trip };
 };
 
 export type PaginatedResponse<T> = {
