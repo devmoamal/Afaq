@@ -1,82 +1,33 @@
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
-import { toast } from "sonner";
-import { authService, useAuthStore } from "@/services/auth.service";
-import { z } from "zod";
-
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
-});
-
-type LoginForm = z.infer<typeof loginSchema>;
+import { LoginForm } from "@/features/auth/components/LoginForm";
+import { Card, CardContent } from "@/components/ui/card";
+import { Plane } from "lucide-react";
 
 export function LoginPage() {
-  const navigate = useNavigate();
-  const { login } = useAuthStore();
-
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginForm>({
-    resolver: zodResolver(loginSchema),
-  });
-
-  const mutation = useMutation({
-    mutationFn: authService.login,
-    onSuccess: (data) => {
-      login(data.token, data.admin);
-      navigate({ to: "/dashboard" as any });
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-900 via-blue-950 to-slate-900 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-blue-600 mb-4 shadow-lg shadow-blue-600/30">
-            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-            </svg>
-          </div>
-          <h1 className="text-3xl font-bold text-white">Afaq Admin</h1>
-          <p className="text-slate-400 mt-1">Flight Management System</p>
-        </div>
+    <div className="min-h-screen bg-background flex flex-col items-center justify-center p-8 relative overflow-hidden font-sans">
+      {/* Background Ambience */}
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
+      
+      <div className="w-full max-w-[500px] relative z-10 animate-fade-in">
+        <Card className="bg-card border-border/50 shadow-2xl p-10 lg:p-16 rounded-[3rem]">
+          <CardContent className="p-0">
+            <div className="text-center mb-16">
+              <div className="inline-flex items-center justify-center w-20 h-20 bg-white text-black mb-10 rounded-3xl shadow-[0_10px_40px_rgba(255,255,255,0.1)]">
+                <Plane size={32} strokeWidth={3} className="italic" />
+              </div>
+              <h1 className="text-5xl font-black text-white tracking-tighter uppercase italic leading-none">Afaq Admin</h1>
+              <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.6em] mt-6 ml-1">Terminal Gate Access</p>
+            </div>
 
-        <form
-          onSubmit={handleSubmit((d) => mutation.mutate(d))}
-          className="bg-slate-800/60 backdrop-blur-sm border border-slate-700 rounded-2xl p-8 shadow-2xl space-y-5"
-        >
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Email</label>
-            <input
-              {...register("email")}
-              type="email"
-              placeholder="admin@afaq.com"
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-            />
-            {errors.email && <p className="text-red-400 text-xs mt-1">{errors.email.message}</p>}
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
-            <input
-              {...register("password")}
-              type="password"
-              placeholder="••••••••"
-              className="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
-            />
-            {errors.password && <p className="text-red-400 text-xs mt-1">{errors.password.message}</p>}
-          </div>
-
-          <button
-            type="submit"
-            disabled={mutation.isPending}
-            className="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {mutation.isPending ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
+            <LoginForm />
+            
+            <div className="mt-16 pt-10 border-t border-border/50 text-center">
+              <p className="text-[9px] uppercase font-black tracking-[0.4em] text-muted-foreground opacity-40 italic">
+                Sector Alpha-1 Secure Protocol
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

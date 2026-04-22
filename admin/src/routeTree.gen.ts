@@ -12,12 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthTripsRouteImport } from './routes/_auth.trips'
 import { Route as AuthTicketsRouteImport } from './routes/_auth.tickets'
+import { Route as AuthSettingsRouteImport } from './routes/_auth.settings'
 import { Route as AuthFlightsRouteImport } from './routes/_auth.flights'
-import { Route as AuthFlightInstancesRouteImport } from './routes/_auth.flight-instances'
 import { Route as AuthDashboardRouteImport } from './routes/_auth.dashboard'
 import { Route as AuthBookingsRouteImport } from './routes/_auth.bookings'
 import { Route as AuthAircraftsRouteImport } from './routes/_auth.aircrafts'
+import { Route as AuthAdminsRouteImport } from './routes/_auth.admins'
 
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
@@ -33,19 +35,24 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthTripsRoute = AuthTripsRouteImport.update({
+  id: '/trips',
+  path: '/trips',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthTicketsRoute = AuthTicketsRouteImport.update({
   id: '/tickets',
   path: '/tickets',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthSettingsRoute = AuthSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthFlightsRoute = AuthFlightsRouteImport.update({
   id: '/flights',
   path: '/flights',
-  getParentRoute: () => AuthRoute,
-} as any)
-const AuthFlightInstancesRoute = AuthFlightInstancesRouteImport.update({
-  id: '/flight-instances',
-  path: '/flight-instances',
   getParentRoute: () => AuthRoute,
 } as any)
 const AuthDashboardRoute = AuthDashboardRouteImport.update({
@@ -63,71 +70,88 @@ const AuthAircraftsRoute = AuthAircraftsRouteImport.update({
   path: '/aircrafts',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthAdminsRoute = AuthAdminsRouteImport.update({
+  id: '/admins',
+  path: '/admins',
+  getParentRoute: () => AuthRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/admins': typeof AuthAdminsRoute
   '/aircrafts': typeof AuthAircraftsRoute
   '/bookings': typeof AuthBookingsRoute
   '/dashboard': typeof AuthDashboardRoute
-  '/flight-instances': typeof AuthFlightInstancesRoute
   '/flights': typeof AuthFlightsRoute
+  '/settings': typeof AuthSettingsRoute
   '/tickets': typeof AuthTicketsRoute
+  '/trips': typeof AuthTripsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/admins': typeof AuthAdminsRoute
   '/aircrafts': typeof AuthAircraftsRoute
   '/bookings': typeof AuthBookingsRoute
   '/dashboard': typeof AuthDashboardRoute
-  '/flight-instances': typeof AuthFlightInstancesRoute
   '/flights': typeof AuthFlightsRoute
+  '/settings': typeof AuthSettingsRoute
   '/tickets': typeof AuthTicketsRoute
+  '/trips': typeof AuthTripsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_auth': typeof AuthRouteWithChildren
   '/login': typeof LoginRoute
+  '/_auth/admins': typeof AuthAdminsRoute
   '/_auth/aircrafts': typeof AuthAircraftsRoute
   '/_auth/bookings': typeof AuthBookingsRoute
   '/_auth/dashboard': typeof AuthDashboardRoute
-  '/_auth/flight-instances': typeof AuthFlightInstancesRoute
   '/_auth/flights': typeof AuthFlightsRoute
+  '/_auth/settings': typeof AuthSettingsRoute
   '/_auth/tickets': typeof AuthTicketsRoute
+  '/_auth/trips': typeof AuthTripsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/login'
+    | '/admins'
     | '/aircrafts'
     | '/bookings'
     | '/dashboard'
-    | '/flight-instances'
     | '/flights'
+    | '/settings'
     | '/tickets'
+    | '/trips'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/login'
+    | '/admins'
     | '/aircrafts'
     | '/bookings'
     | '/dashboard'
-    | '/flight-instances'
     | '/flights'
+    | '/settings'
     | '/tickets'
+    | '/trips'
   id:
     | '__root__'
     | '/'
     | '/_auth'
     | '/login'
+    | '/_auth/admins'
     | '/_auth/aircrafts'
     | '/_auth/bookings'
     | '/_auth/dashboard'
-    | '/_auth/flight-instances'
     | '/_auth/flights'
+    | '/_auth/settings'
     | '/_auth/tickets'
+    | '/_auth/trips'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -159,6 +183,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_auth/trips': {
+      id: '/_auth/trips'
+      path: '/trips'
+      fullPath: '/trips'
+      preLoaderRoute: typeof AuthTripsRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/tickets': {
       id: '/_auth/tickets'
       path: '/tickets'
@@ -166,18 +197,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthTicketsRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/settings': {
+      id: '/_auth/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AuthSettingsRouteImport
+      parentRoute: typeof AuthRoute
+    }
     '/_auth/flights': {
       id: '/_auth/flights'
       path: '/flights'
       fullPath: '/flights'
       preLoaderRoute: typeof AuthFlightsRouteImport
-      parentRoute: typeof AuthRoute
-    }
-    '/_auth/flight-instances': {
-      id: '/_auth/flight-instances'
-      path: '/flight-instances'
-      fullPath: '/flight-instances'
-      preLoaderRoute: typeof AuthFlightInstancesRouteImport
       parentRoute: typeof AuthRoute
     }
     '/_auth/dashboard': {
@@ -201,25 +232,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthAircraftsRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/admins': {
+      id: '/_auth/admins'
+      path: '/admins'
+      fullPath: '/admins'
+      preLoaderRoute: typeof AuthAdminsRouteImport
+      parentRoute: typeof AuthRoute
+    }
   }
 }
 
 interface AuthRouteChildren {
+  AuthAdminsRoute: typeof AuthAdminsRoute
   AuthAircraftsRoute: typeof AuthAircraftsRoute
   AuthBookingsRoute: typeof AuthBookingsRoute
   AuthDashboardRoute: typeof AuthDashboardRoute
-  AuthFlightInstancesRoute: typeof AuthFlightInstancesRoute
   AuthFlightsRoute: typeof AuthFlightsRoute
+  AuthSettingsRoute: typeof AuthSettingsRoute
   AuthTicketsRoute: typeof AuthTicketsRoute
+  AuthTripsRoute: typeof AuthTripsRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
+  AuthAdminsRoute: AuthAdminsRoute,
   AuthAircraftsRoute: AuthAircraftsRoute,
   AuthBookingsRoute: AuthBookingsRoute,
   AuthDashboardRoute: AuthDashboardRoute,
-  AuthFlightInstancesRoute: AuthFlightInstancesRoute,
   AuthFlightsRoute: AuthFlightsRoute,
+  AuthSettingsRoute: AuthSettingsRoute,
   AuthTicketsRoute: AuthTicketsRoute,
+  AuthTripsRoute: AuthTripsRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
