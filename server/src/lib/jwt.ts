@@ -1,10 +1,12 @@
 import jwt from "jsonwebtoken";
 import { env } from "@/config/env.config";
+import { AdminRole } from "@afaq/shared";
 
 export type JwtPayload = {
   id: number;
   email: string;
   name: string;
+  role: AdminRole;
 };
 
 export const signToken = (payload: JwtPayload): string => {

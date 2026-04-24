@@ -1,9 +1,9 @@
 import { api } from "@/lib/api";
-import { Admin, CreateAdminPayload } from "../types";
 
 export const adminService = {
-  getAll: () => api.get<Admin[]>("admins"),
-  create: (data: CreateAdminPayload) => api.post<Admin>("admins", data),
-  update: (id: number, data: Partial<CreateAdminPayload>) => api.patch<Admin>(`admins/${id}`, data),
-  delete: (id: number) => api.delete<void>(`admins/${id}`),
+  getAll: (page = 1, limit = 10, search = "", sortOrder = "desc") =>
+    api.get(`admins?page=${page}&limit=${limit}&search=${search}&sortOrder=${sortOrder}`),
+  create: (data: any) => api.post("admins", data),
+  update: ({ id, data }: { id: number; data: any }) => api.patch(`admins/${id}`, data),
+  delete: (id: number) => api.delete(`admins/${id}`),
 };

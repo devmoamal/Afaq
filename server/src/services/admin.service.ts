@@ -2,39 +2,62 @@ import { db } from "@/db";
 import { adminsTable } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { ensureExists } from "@/utils/assertions";
-import { hashPassword } from "@/lib/auth"; // Assuming this exists or I'll use a simple one
+import { encryptPassword } from "@/utils/password";
+import { adminRepository } from "@/repositories/admin.repository";
+import { paginateResponse } from "@/utils";
 
 export const adminService = {
-  async getAll() {
-    return db.select({
-      id: adminsTable.id,
-      name: adminsTable.name,
-      email: adminsTable.email,
-    }).from(adminsTable);
+  async getAll(
+    page: number,
+    limit: number,
+    search?: string,
+    sortOrder: "asc" | "desc" = "desc",
+  ) {
+    const { data, total } = await adminRepository.findAll(
+      page,
+      limit,
+      search,
+      sortOrder,
+    );
+    return paginateResponse(data, total, page, limit);
   },
 
   async getById(id: number) {
-    const [admin] = await db.select().from(adminsTable).where(eq(adminsTable.id, id));
-    return ensureExists(admin, "Administrator");
+    const [admin] = await db
+      .select()
+      .from(adminsTable)
+      .where(eq(adminsTable.id, id));
+    return ensureExists(admin, "Administrator", id);
   },
 
   async create(data: any) {
-    // Note: In real app, hash password. For now, assuming provided or simple.
-    const [admin] = await db.insert(adminsTable).values(data).returning();
+    const hashedPassword = await encryptPassword(data.password);
+    const [admin] = await db
+      .insert(adminsTable)
+      .values({ ...data, password: hashedPassword })
+      .returning();
     return admin;
   },
 
   async update(id: number, data: any) {
+    const updateData = { ...data };
+    if (updateData.password) {
+      updateData.password = await encryptPassword(updateData.password);
+    }
+
     const [updated] = await db
       .update(adminsTable)
-      .set(data)
+      .set(updateData)
       .where(eq(adminsTable.id, id))
       .returning();
-    return ensureExists(updated, "Administrator");
+    return ensureExists(updated, "Administrator", id);
   },
 
   async delete(id: number) {
-    const [deleted] = await db.delete(adminsTable).where(eq(adminsTable.id, id)).returning();
-    return ensureExists(deleted, "Administrator");
+    const [deleted] = await db
+      .delete(adminsTable)
+      .where(eq(adminsTable.id, id))
+      .returning();
+    return ensureExists(deleted, "Administrator", id);
   },
 };

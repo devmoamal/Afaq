@@ -1,7 +1,8 @@
 import { api } from "@/lib/api";
-import { PaginatedBookings } from "../types";
 
 export const bookingService = {
-  getAll: (page: number = 1, limit: number = 10) =>
-    api.get<PaginatedBookings>(`bookings?page=${page}&limit=${limit}`),
+  getAll: (page = 1, limit = 10, search = "", sortOrder = "desc") =>
+    api.get(`bookings?page=${page}&limit=${limit}&search=${search}&sortOrder=${sortOrder}`),
+  getById: (id: number) => api.get(`bookings/${id}`),
+  create: (data: any) => api.post("bookings", data),
 };

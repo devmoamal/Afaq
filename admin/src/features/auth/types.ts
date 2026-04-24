@@ -1,8 +1,11 @@
+import { AdminRole } from "@afaq/shared";
+
 export interface LoginResult {
-  user: {
+  admin: {
     id: number;
     email: string;
     name: string;
+    role: AdminRole;
   };
   token: string;
 }

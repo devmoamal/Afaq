@@ -1,6 +1,6 @@
 import { api } from "@/lib/api";
-import { LoginPayload, LoginResult } from "../types";
 
 export const authService = {
-  login: (data: LoginPayload) => api.post<LoginResult>("login", data),
+  login: (data: any) => api.post("auth/login", data),
+  me: () => api.get("auth/me"),
 };

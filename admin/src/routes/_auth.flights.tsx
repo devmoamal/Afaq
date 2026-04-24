@@ -1,6 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { FlightsPage } from "@/pages/FlightsPage";
+import { FlightsPage } from "@/features/flights/components/FlightsPage";
+
+import { RoleGuard } from "@/components/RoleGuard";
 
 export const Route = createFileRoute("/_auth/flights")({
-  component: FlightsPage,
+  component: () => (
+    <RoleGuard allowedRoles={["Owner", "Admin"]}>
+      <FlightsPage />
+    </RoleGuard>
+  ),
 });

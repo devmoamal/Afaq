@@ -5,17 +5,17 @@ import { toast } from "sonner";
 export const useSettings = () => {
   return useQuery({
     queryKey: ["settings"],
-    queryFn: settingsService.get,
+    queryFn: settingsService.getSettings,
   });
 };
 
 export const useUpdateSettings = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: settingsService.update,
+    mutationFn: settingsService.updateSettings,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["settings"] });
-      toast.success("Global parameters updated");
+      toast.success("System parameters synchronized");
     },
     onError: (error: Error) => toast.error(error.message),
   });

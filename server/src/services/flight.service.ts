@@ -1,5 +1,6 @@
 import { flightRepository } from "@/repositories/flight.repository";
 import { ensureExists } from "@/utils/assertions";
+import { paginateResponse } from "@/utils";
 import type { createFlightSchema, updateFlightSchema } from "@afaq/shared";
 import type { z } from "zod";
 
@@ -7,8 +8,21 @@ type CreateFlight = z.infer<typeof createFlightSchema>;
 type UpdateFlight = z.infer<typeof updateFlightSchema>;
 
 export const flightService = {
-  async getAll() {
-    return flightRepository.findAll();
+  async getAll(
+    page: number,
+    limit: number,
+    search?: string,
+    sortOrder: "asc" | "desc" = "desc",
+    status?: string,
+  ) {
+    const { data, total } = await flightRepository.findAll(
+      page,
+      limit,
+      search,
+      sortOrder,
+      status,
+    );
+    return paginateResponse(data, total, page, limit);
   },
 
   async getById(id: number) {
@@ -16,8 +30,8 @@ export const flightService = {
     return ensureExists(flight, "Flight", id);
   },
 
-  async searchPublic(origin: string, destination: string, date: string) {
-    return flightRepository.search(origin, destination, date);
+  async searchPublic(from: string, to: string, date: string) {
+    return flightRepository.search(from, to, date);
   },
 
   async create(data: CreateFlight) {

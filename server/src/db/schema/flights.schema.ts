@@ -7,12 +7,15 @@ import {
   numeric,
 } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
-import { tripsTable } from "./trips.schema";
+import { routesTable } from "./routes.schema";
 import { aircraftsTable } from "./aircrafts.schema";
 import { ticketsTable } from "./tickets.schema";
 
 export const flightStatusEnum = pgEnum("flight_status", [
   "scheduled",
+  "flying",
+  "awaiting_arrival",
+  "arrived",
   "delayed",
   "cancelled",
 ]);
@@ -21,7 +24,7 @@ export const flightsTable = pgTable("flights", {
   id: serial("id").primaryKey(),
   tripId: integer("trip_id")
     .notNull()
-    .references(() => tripsTable.id, { onDelete: "cascade" }),
+    .references(() => routesTable.id, { onDelete: "cascade" }),
   aircraftId: integer("aircraft_id")
     .notNull()
     .references(() => aircraftsTable.id, { onDelete: "restrict" }),
@@ -33,9 +36,9 @@ export const flightsTable = pgTable("flights", {
 });
 
 export const flightsRelations = relations(flightsTable, ({ one, many }) => ({
-  trip: one(tripsTable, {
+  trip: one(routesTable, {
     fields: [flightsTable.tripId],
-    references: [tripsTable.id],
+    references: [routesTable.id],
   }),
   aircraft: one(aircraftsTable, {
     fields: [flightsTable.aircraftId],

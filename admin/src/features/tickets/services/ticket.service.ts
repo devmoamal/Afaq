@@ -1,8 +1,7 @@
 import { api } from "@/lib/api";
-import { PaginatedTickets, Ticket } from "../types";
 
 export const ticketService = {
-  getAll: (page: number = 1, limit: number = 10) =>
-    api.get<PaginatedTickets>(`tickets?page=${page}&limit=${limit}`),
-  cancel: (id: number) => api.post<Ticket>(`tickets/${id}/cancel`),
+  getAll: (page = 1, limit = 10, search = "", sortOrder = "desc") =>
+    api.get(`tickets?page=${page}&limit=${limit}&search=${search}&sortOrder=${sortOrder}`),
+  cancel: (id: number) => api.post(`tickets/${id}/cancel`),
 };

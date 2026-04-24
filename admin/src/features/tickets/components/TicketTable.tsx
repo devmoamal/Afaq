@@ -1,150 +1,223 @@
 import { useState } from "react";
 import { useTickets, useCancelTicket } from "../hooks/useTickets";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TicketStatus } from "../types";
-import { ChevronLeft, ChevronRight, Plane, Wallet, Ban, Trash2, Pencil } from "lucide-react";
+import {
+  Printer,
+  ChevronLeft,
+  ChevronRight,
+  Plane,
+  Wallet,
+  Ban,
+  Trash2,
+  Pencil,
+} from "lucide-react";
+import { useAuthStore } from "@/features/auth/stores/auth.store";
 import { cn } from "@/lib/utils";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { toast } from "sonner";
+import { Table, Column } from "@/components/Table";
+
+import { useDebounce } from "@/hooks/useDebounce";
+
+import { TicketPrintView } from "./TicketPrintView";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 
 const STATUS_VARIANTS: Record<TicketStatus, string> = {
   confirmed: "bg-emerald-50 text-emerald-600 border-emerald-100",
   pending: "bg-amber-50 text-amber-600 border-amber-100",
   cancelled: "bg-red-50 text-red-600 border-red-100",
 };
-
 export function TicketTable() {
-  const { data: rawData, isLoading } = useTickets();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [printingTicket, setPrintingTicket] = useState<any>(null);
+  const debouncedSearch = useDebounce(search, 300);
 
-  if (isLoading) {
-    return (
-      <div className="rounded-lg border border-zinc-100 bg-white overflow-hidden">
-        <div className="h-40 flex items-center justify-center text-zinc-400 font-medium text-xs animate-pulse tracking-widest uppercase">
-            Loading...
+  const { data: rawData, isLoading, isFetching } = useTickets(page, 10, debouncedSearch, sortOrder);
+  const cancelMutation = useCancelTicket();
+  const adminUser = useAuthStore((state) => state.adminUser);
+  const userRole = adminUser?.role || "Booker";
+  const canManage = userRole === "Owner" || userRole === "Admin";
+
+  const data = rawData as any;
+
+  const handlePrint = (ticket: any) => {
+    setPrintingTicket(ticket);
+  };
+
+  const tickets = data?.data;
+  const totalPages = data?.totalPages || 1;
+
+  const columns: Column<any>[] = [
+    {
+      header: "ID",
+      accessor: (t) => (
+        <span className="font-mono text-[10px] text-zinc-400 font-bold tracking-tighter">
+          #{t.id}
+        </span>
+      ),
+      className: "w-[100px]",
+    },
+    {
+      header: "Seat",
+      accessor: (t) => (
+        <span className="font-bold text-[11px] text-black tracking-tight">
+          {t.seatNumber ? `Seat ${t.seatNumber}` : "Pending"}
+        </span>
+      ),
+    },
+    {
+      header: "Passenger",
+      accessor: (t) => (
+        <span className="font-bold text-[13px] text-black tracking-tight">
+          {t.passengerName}
+        </span>
+      ),
+    },
+    {
+      header: "Flight",
+      accessor: (t) => (
+        <div className="flex flex-col">
+          <div className="flex items-center gap-1">
+            <Plane size={11} className="text-zinc-400" />
+            <span className="font-semibold text-[11px] text-zinc-800">
+              FL-{t.flightId}
+            </span>
+          </div>
+          <span className="text-[10px] font-medium text-zinc-400">
+            {t.flight?.trip?.from} → {t.flight?.trip?.to}
+          </span>
         </div>
-      </div>
-    );
-  }
+      ),
+    },
+    {
+      header: "Price",
+      align: "right",
+      accessor: (t) => (
+        <div className="flex items-center justify-end gap-3">
+          <div className="flex items-center gap-1 px-1.5 py-0.5 bg-zinc-50 border border-zinc-200 rounded text-zinc-900">
+            <Wallet size={10} className="text-zinc-300" />
+            <span className="text-[11px] font-bold tracking-tight">
+              {t.price.toLocaleString()} IQD
+            </span>
+          </div>
+          <Badge
+            variant="outline"
+            className={cn(
+              "text-[9px] font-bold tracking-wider rounded-full h-5 px-2",
+              (STATUS_VARIANTS as any)[t.status],
+            )}
+          >
+            {t.status}
+          </Badge>
+          <div className="flex items-center gap-1 ml-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-7 w-7 p-0 text-zinc-400 hover:text-accent-blue hover:bg-zinc-100 rounded"
+              onClick={() => handlePrint(t)}
+            >
+              <Printer size={12} />
+            </Button>
 
-  const data = (rawData as any);
-
-  if (!data?.data?.length) {
-    return (
-      <div className="p-16 text-center rounded-lg border border-dashed border-zinc-200 bg-zinc-50/20">
-        <p className="text-xs font-bold text-zinc-400 uppercase tracking-widest">
-            No tickets found
-        </p>
-      </div>
-    );
-  }
+            {canManage && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 w-7 p-0 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded"
+                >
+                  <Pencil size={12} />
+                </Button>
+                {t.status !== "cancelled" ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 w-7 p-0 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded"
+                    onClick={() => {
+                      if (confirm("Revoke this ticket?"))
+                        cancelMutation.mutate(t.id);
+                    }}
+                    disabled={
+                      cancelMutation.isPending &&
+                      cancelMutation.variables === t.id
+                    }
+                  >
+                    <Ban size={12} />
+                  </Button>
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-7 w-7 p-0 text-zinc-300 cursor-not-allowed"
+                  >
+                    <Trash2 size={12} />
+                  </Button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      ),
+    },
+  ];
 
   return (
-    <div className="border-t border-zinc-100 bg-white overflow-hidden relative">
-      <Table>
-          <TableHeader className="bg-transparent">
-            <TableRow className="hover:bg-transparent border-none h-10">
-              <TableHead className="w-[100px] pl-4 text-[11px] font-bold uppercase tracking-widest text-zinc-400">ID</TableHead>
-              <TableHead className="text-[11px] font-bold uppercase tracking-widest text-black">Seat</TableHead>
-              <TableHead className="text-[11px] font-bold uppercase tracking-widest text-black">Passenger</TableHead>
-              <TableHead className="text-[11px] font-bold uppercase tracking-widest text-black">Flight</TableHead>
-              <TableHead className="text-right pr-4 text-[11px] font-bold uppercase tracking-widest text-black">Price</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.data.map((ticket: any) => (
-              <TableRow key={ticket.id} className="hover:bg-zinc-50 border-zinc-100 h-14">
-                <TableCell className="pl-4">
-                    <div className="flex flex-col">
-                            {t.seatNumber ? `Seat ${t.seatNumber}` : "Pending Seat"}
-                        </span>
-                    </div>
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="flex flex-col">
-                    <div className="flex items-center gap-1">
-                        <Plane size={11} className="text-zinc-400" />
-                        <span className="font-semibold text-[11px] text-zinc-800">FL-{t.id}</span>
-                    </div>
-                    <span className="text-[10px] font-medium text-zinc-400">
-                        {t.trips?.origin} → {t.trips?.destination}
-                    </span>
-                  </div>
-                </TableCell>
-                <TableCell>
-                    <div className="flex items-center gap-1 px-1.5 py-0.5 bg-zinc-50 border border-zinc-200 rounded text-zinc-900">
-                        <Wallet size={10} className="text-zinc-300" />
-                        <span className="text-[11px] font-bold tracking-tight">${t.price.toLocaleString()}</span>
-                    </div>
-                </TableCell>
-                <TableCell>
-                  <Badge variant="outline" className={cn("text-[9px] font-bold uppercase tracking-wider rounded-full h-5 px-2", (STATUS_VARIANTS as any)[t.status])}>
-                    {t.status}
-                  </Badge>
-                </TableCell>
-                <TableCell className="text-right pr-2">
-                    <div className="flex items-center justify-end gap-1">
-                        <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded">
-                            <Pencil size={12} />
-                        </Button>
-                        {t.status !== "cancelled" ? (
-                            <Button 
-                                variant="ghost" 
-                                size="sm" 
-                                className="h-7 w-7 p-0 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded"
-                                onClick={() => {
-                                    if (confirm("Revoke this ticket?")) cancelMutation.mutate(t.id);
-                                }}
-                                disabled={cancelMutation.isPending && cancelMutation.variables === t.id}
-                            >
-                                <Ban size={12} />
-                            </Button>
-                        ) : (
-                            <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-zinc-300 cursor-not-allowed">
-                                <Trash2 size={12} />
-                            </Button>
-                        )}
-                    </div>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+    <>
+      <Table
+        columns={columns}
+        data={tickets}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        emptyMessage="No tickets found"
+        pagination={{
+          page,
+          totalPages,
+          onPageChange: setPage,
+        }}
+        search={{
+          value: search,
+          onChange: (val) => {
+            setSearch(val);
+            setPage(1);
+          },
+          placeholder: "Search tickets...",
+        }}
+        sort={{
+          order: sortOrder,
+          onToggle: () => setSortOrder(sortOrder === "desc" ? "asc" : "desc"),
+        }}
+      />
 
-      <div className="flex items-center justify-between px-2 pt-2">
-        <p className="text-[11px] font-medium text-zinc-400">
-          Page {page} of {totalPages}
-        </p>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            disabled={page === 1}
-            className="h-7 px-3 rounded-md bg-white border-zinc-200 hover:bg-zinc-50 text-[11px] font-semibold gap-1"
-          >
-            <ChevronLeft size={12} className="opacity-40" /> Back
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            disabled={page === totalPages}
-            className="h-7 px-3 rounded-md bg-white border-zinc-200 hover:bg-zinc-50 text-[11px] font-semibold gap-1"
-          >
-            Next <ChevronRight size={12} className="opacity-40" />
-          </Button>
-        </div>
-      </div>
-    </div>
+      <Dialog
+        open={!!printingTicket}
+        onOpenChange={(open) => !open && setPrintingTicket(null)}
+      >
+        <DialogContent className="max-w-3xl bg-zinc-50/50 border-zinc-200 p-0 rounded-2xl overflow-hidden shadow-2xl">
+          <DialogHeader className="p-4 bg-white border-b border-zinc-100 flex flex-row items-center justify-between space-y-0">
+            <DialogTitle className="text-sm font-bold text-zinc-900">
+              Ticket Preview
+            </DialogTitle>
+            <Button
+              size="sm"
+              className="h-8 px-4 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[10px] gap-2 rounded-lg active:scale-95 transition-all"
+              onClick={() => window.print()}
+            >
+              <Printer size={12} /> Print Ticket
+            </Button>
+          </DialogHeader>
+          <div className="p-8 bg-zinc-50/50 flex justify-center overflow-y-auto max-h-[70vh]">
+            {printingTicket && <TicketPrintView ticket={printingTicket} />}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

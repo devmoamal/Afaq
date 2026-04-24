@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { FLIGHT_STATUSES } from "../constants/flights";
 
 export { z };
 
@@ -26,8 +27,8 @@ export const updateAircraftSchema = createAircraftSchema.partial();
 
 export const createTripSchema = z.object({
   flightNumber: z.string().min(1),
-  origin: z.string().min(1),
-  destination: z.string().min(1),
+  from: z.string().min(1),
+  to: z.string().min(1),
   durationMinutes: z.number().int().positive(),
 });
 
@@ -35,8 +36,8 @@ export const updateTripSchema = createTripSchema.partial();
 
 // ─── Flight ──────────────────────────────────────────────────────────────────
 
-export const flightStatusValues = ["scheduled", "delayed", "cancelled"] as const;
-export type FlightStatus = (typeof flightStatusValues)[number];
+export const flightStatusValues = Object.values(FLIGHT_STATUSES);
+export type FlightStatus = (typeof FLIGHT_STATUSES)[keyof typeof FLIGHT_STATUSES];
 
 export const createFlightSchema = z.object({
   tripId: z.number().int().positive(),
@@ -51,8 +52,8 @@ export const createFlightSchema = z.object({
 export const updateFlightSchema = createFlightSchema.partial();
 
 export const searchFlightsSchema = z.object({
-  origin: z.string().min(1),
-  destination: z.string().min(1),
+  from: z.string().min(1),
+  to: z.string().min(1),
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
 });
 
@@ -80,4 +81,6 @@ export type TicketStatus = (typeof ticketStatusValues)[number];
 export const paginationSchema = z.object({
   page: z.string().optional().default("1").transform(Number),
   limit: z.string().optional().default("20").transform(Number),
+  search: z.string().optional(),
+  sortOrder: z.enum(["asc", "desc"]).optional().default("desc"),
 });

@@ -4,18 +4,34 @@ import { bookingRepository } from "@/repositories/booking.repository";
 import { BadRequestError } from "@/lib/error";
 import { generateReference, paginateResponse } from "@/utils";
 import { eq, sql } from "drizzle-orm";
+import { ensureExists } from "@/utils/assertions";
 import type { createBookingSchema } from "@afaq/shared";
 import type { z } from "zod";
 
 type CreateBooking = z.infer<typeof createBookingSchema>;
 
 export const bookingService = {
-  async getAll(page: number, limit: number) {
-    const { data, total } = await bookingRepository.findAll(page, limit);
+  async getAll(
+    page: number,
+    limit: number,
+    search?: string,
+    sortOrder: "asc" | "desc" = "desc",
+  ) {
+    const { data, total } = await bookingRepository.findAll(
+      page,
+      limit,
+      search,
+      sortOrder,
+    );
     return paginateResponse(data, total, page, limit);
   },
 
-  async book(input: CreateBooking) {
+  async getById(id: number) {
+    const booking = await bookingRepository.findById(id);
+    return ensureExists(booking, "Booking", id);
+  },
+
+  async create(input: CreateBooking) {
     return db.transaction(async (tx) => {
       // 1. Check available seats
       const flight = await tx

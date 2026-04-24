@@ -5,7 +5,12 @@ import Response from "@/lib/response";
 const adminManagementRouter = new Hono();
 
 adminManagementRouter.get("/", async (c) => {
-  const result = await adminService.getAll();
+  const page = parseInt(c.req.query("page") || "1");
+  const limit = parseInt(c.req.query("limit") || "10");
+  const search = c.req.query("search");
+  const sortOrder = (c.req.query("sortOrder") as "asc" | "desc") || "desc";
+
+  const result = await adminService.getAll(page, limit, search, sortOrder);
   return Response.success(c, result);
 });
 

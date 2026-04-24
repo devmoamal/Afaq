@@ -1,10 +1,9 @@
 import { api } from "@/lib/api";
-import { Aircraft, CreateAircraftPayload } from "../types";
 
 export const aircraftService = {
-  getAll: () => api.get<Aircraft[]>("aircrafts"),
-  getById: (id: number) => api.get<Aircraft>(`aircrafts/${id}`),
-  create: (data: CreateAircraftPayload) => api.post<Aircraft>("aircrafts", data),
-  update: (id: number, data: Partial<CreateAircraftPayload>) => api.patch<Aircraft>(`aircrafts/${id}`, data),
-  delete: (id: number) => api.delete<void>(`aircrafts/${id}`),
+  getAll: (page = 1, limit = 10, search = "", sortOrder = "desc") =>
+    api.get(`aircrafts?page=${page}&limit=${limit}&search=${search}&sortOrder=${sortOrder}`),
+  create: (data: any) => api.post("aircrafts", data),
+  update: (id: number, data: any) => api.patch(`aircrafts/${id}`, data),
+  delete: (id: number) => api.delete(`aircrafts/${id}`),
 };

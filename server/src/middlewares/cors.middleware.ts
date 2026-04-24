@@ -5,6 +5,6 @@ export const corsMiddleware = cors({
   // TODO: add production origins
   origin: isDevelopment ? "*" : [],
   allowMethods: ["POST", "GET", "OPTIONS", "PUT", "DELETE", "PATCH"],
-  allowHeaders: ["Accept", "Content-Type"],
+  allowHeaders: ["Accept", "Content-Type", "Authorization"],
   maxAge: 600,
 });

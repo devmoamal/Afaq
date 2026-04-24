@@ -26,6 +26,6 @@ export const settingsService = {
       .set({ ...data, lastUpdated: new Date() })
       .where(eq(settingsTable.id, current.id))
       .returning();
-    return ensureExists(updated, "Application Settings");
+    return ensureExists(updated, "Application Settings", current.id);
   },
 };

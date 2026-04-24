@@ -1,7 +1,7 @@
-import { Trip } from "../trips/types";
+import { Trip as Route } from "../routes/types";
 import { Aircraft } from "../aircrafts/types";
 
-export type FlightStatus = "scheduled" | "delayed" | "cancelled";
+export type FlightStatus = "scheduled" | "delayed" | "cancelled" | "flying" | "awaiting_arrival" | "arrived";
 
 export type Flight = {
   id: number;
@@ -18,7 +18,7 @@ export type Flight = {
 
 export type FlightWithDetails = {
   flights: Flight;
-  trips: Trip;
+  routes: Route;
   aircrafts: Aircraft;
 };
 

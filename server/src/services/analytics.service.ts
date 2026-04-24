@@ -4,13 +4,15 @@ import { sql } from "drizzle-orm";
 
 export const analyticsService = {
   async getDashboardStats() {
-    const [stats] = await db.select({
-      totalUsers: sql<number>`(SELECT COUNT(*) FROM ${adminsTable})::int`, // Admins as Users for now
-      totalBookings: sql<number>`(SELECT COUNT(*) FROM ${bookingsTable})::int`,
-      totalFlights: sql<number>`(SELECT COUNT(*) FROM ${flightsTable})::int`,
-      totalRevenue: sql<number>`(SELECT COALESCE(SUM(price), 0) FROM ${ticketsTable} WHERE status = 'confirmed')::int`,
-      totalAircrafts: sql<number>`(SELECT COUNT(*) FROM ${aircraftsTable})::int`,
-    });
+    const result = await db.execute(sql`
+      SELECT 
+        (SELECT COUNT(*) FROM ${adminsTable})::int as "totalUsers",
+        (SELECT COUNT(*) FROM ${bookingsTable})::int as "totalBookings",
+        (SELECT COUNT(*) FROM ${flightsTable})::int as "totalFlights",
+        (SELECT COALESCE(SUM(price), 0) FROM ${ticketsTable} WHERE status = 'confirmed')::int as "totalRevenue",
+        (SELECT COUNT(*) FROM ${aircraftsTable})::int as "totalAircrafts"
+    `);
+    const stats = result[0];
 
     // Mock trend data for charts as requested in the implementation plan
     const trends = {

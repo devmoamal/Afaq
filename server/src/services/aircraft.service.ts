@@ -1,5 +1,6 @@
 import { aircraftRepository } from "@/repositories/aircraft.repository";
 import { ensureExists } from "@/utils/assertions";
+import { paginateResponse } from "@/utils";
 import type { createAircraftSchema, updateAircraftSchema } from "@afaq/shared";
 import type { z } from "zod";
 
@@ -7,8 +8,19 @@ type CreateAircraft = z.infer<typeof createAircraftSchema>;
 type UpdateAircraft = z.infer<typeof updateAircraftSchema>;
 
 export const aircraftService = {
-  async getAll() {
-    return aircraftRepository.findAll();
+  async getAll(
+    page: number,
+    limit: number,
+    search?: string,
+    sortOrder: "asc" | "desc" = "desc",
+  ) {
+    const { data, total } = await aircraftRepository.findAll(
+      page,
+      limit,
+      search,
+      sortOrder,
+    );
+    return paginateResponse(data, total, page, limit);
   },
 
   async getById(id: number) {

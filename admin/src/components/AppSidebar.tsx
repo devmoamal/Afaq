@@ -19,12 +19,13 @@ import {
   Settings,
 } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
+import { useAuthStore } from "@/features/auth/stores/auth.store";
 
 const NAV_ITEMS = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/admins", label: "Admins", icon: ShieldCheck },
   { to: "/aircrafts", label: "Aircrafts", icon: Plane },
-  { to: "/trips", label: "Trips", icon: Calendar },
+  { to: "/routes", label: "Routes", icon: Calendar },
   { to: "/flights", label: "Flights", icon: PlaneTakeoff },
   { to: "/bookings", label: "Bookings", icon: BookOpen },
   { to: "/tickets", label: "Tickets", icon: Ticket },
@@ -34,6 +35,22 @@ const NAV_ITEMS = [
 export function AppSidebar() {
   const routerState = useRouterState();
   const pathname = routerState.location.pathname;
+  const adminUser = useAuthStore((state) => state.adminUser);
+  const role = adminUser?.role || "Booker";
+
+  const visibleItems = NAV_ITEMS.filter((item) => {
+    if (role === "Owner") return true;
+    if (role === "Admin") return item.to !== "/admins";
+    if (role === "Booker")
+      return (
+        item.to === "/bookings" ||
+        item.to === "/tickets" ||
+        item.to === "/dashboard" ||
+        item.to === "/flights" ||
+        item.to === "/routes"
+      );
+    return false;
+  });
 
   return (
     <Sidebar
@@ -51,18 +68,21 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
 
-      <SidebarContent className="px-2 py-4">
+      <SidebarContent className="px-2 py-4 flex flex-col justify-between">
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu className="gap-0.5">
-              {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+              {visibleItems.map(({ to, label, icon: Icon }) => (
                 <SidebarMenuItem key={to}>
                   <SidebarMenuButton
                     asChild
                     isActive={pathname === to || pathname.startsWith(to)}
-                    className="h-9 px-3 rounded-md hover:bg-zinc-200/50 text-black/60 data-[active=true]:bg-accent-blue data-[active=true]:text-white transition-all duration-150"
+                    className="h-9 px-3 rounded-md hover:bg-zinc-200/50 text-black/60 data-[active=true]:bg-accent-blue data-[active=true]:text-white transition-all duration-150 cursor-pointer"
                   >
-                    <Link to={to} className="flex items-center gap-3 w-full">
+                    <Link
+                      to={to}
+                      className="flex items-center gap-3 w-full cursor-pointer"
+                    >
                       <Icon size={16} className="shrink-0" />
                       <span className="text-xs font-semibold">{label}</span>
                     </Link>

@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { AdminRole } from "@afaq/shared";
 
 interface AuthState {
   token: string | null;
@@ -7,6 +8,7 @@ interface AuthState {
     id: number;
     email: string;
     name: string;
+    role: AdminRole;
   } | null;
   isAuthenticated: boolean;
   login: (token: string, adminUser: AuthState["adminUser"]) => void;

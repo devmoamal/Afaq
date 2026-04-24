@@ -7,8 +7,8 @@ import Response from "@/lib/response";
 const publicFlightRouter = new Hono();
 
 publicFlightRouter.get("/flights", validateQuery(searchFlightsSchema), async (c) => {
-  const { origin, destination, date } = c.req.valid("query");
-  const data = await flightService.searchPublic(origin, destination, date);
+  const { from, to, date } = c.req.valid("query");
+  const data = await flightService.searchPublic(from, to, date);
   return Response.success(c, data);
 });
 
