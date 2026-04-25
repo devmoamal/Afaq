@@ -1,7 +1,5 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useTickets, useCancelTicket } from "../hooks/useTickets";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TicketStatus } from "../types";
 import {
@@ -15,26 +13,22 @@ import {
 } from "lucide-react";
 import { useAuthStore } from "@/features/auth/stores/auth.store";
 import { cn } from "@/lib/utils";
-// import { toast } from "sonner";
 import { Table, Column } from "@/components/Table";
-
 import { useDebounce } from "@/hooks/useDebounce";
-
-import { TicketPrintView } from "./TicketPrintView";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { TicketPrintDialog } from "@/components/TicketPrintDialog";
 
 const STATUS_VARIANTS: Record<TicketStatus, string> = {
   confirmed: "bg-emerald-50 text-emerald-600 border-emerald-100",
   awaiting: "bg-blue-50 text-blue-600 border-blue-100",
   cancelled: "bg-red-50 text-red-600 border-red-100",
 };
+
 export function TicketTable() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [viewingTicket, setViewingTicket] = useState<any>(null);
-  const [isPrinting, setIsPrinting] = useState(false);
   const debouncedSearch = useDebounce(search, 300);
 
   const {
@@ -48,21 +42,6 @@ export function TicketTable() {
   const canManage = userRole === "Owner" || userRole === "Admin";
 
   const data = rawData as any;
-
-  const handlePrint = (ticket: any) => {
-    setViewingTicket(ticket);
-  };
-
-  const executePrint = () => {
-    setIsPrinting(true);
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        window.print();
-        setIsPrinting(false);
-      }, 100);
-    });
-  };
-
   const tickets = data?.data;
   const totalPages = data?.totalPages || 1;
 
@@ -132,29 +111,23 @@ export function TicketTable() {
             {t.status}
           </Badge>
           <div className="flex items-center gap-1 ml-2">
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-7 w-7 p-0 text-zinc-400 hover:text-accent-blue hover:bg-zinc-100 rounded"
-              onClick={() => handlePrint(t)}
+            <button
+              className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-accent-blue hover:bg-blue-50 rounded transition-colors"
+              onClick={() => setViewingTicket(t)}
             >
-              <Printer size={12} />
-            </Button>
+              <Printer size={13} />
+            </button>
 
             {canManage && (
               <>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 w-7 p-0 text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded"
+                <button
+                  className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded transition-colors"
                 >
                   <Pencil size={12} />
-                </Button>
+                </button>
                 {t.status !== "cancelled" ? (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 w-7 p-0 text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded"
+                  <button
+                    className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
                     onClick={() => {
                       if (confirm("Revoke this ticket?"))
                         cancelMutation.mutate(t.id);
@@ -165,15 +138,13 @@ export function TicketTable() {
                     }
                   >
                     <Ban size={12} />
-                  </Button>
+                  </button>
                 ) : (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="h-7 w-7 p-0 text-zinc-300 cursor-not-allowed"
+                  <button
+                    className="h-7 w-7 flex items-center justify-center text-zinc-300 cursor-not-allowed"
                   >
                     <Trash2 size={12} />
-                  </Button>
+                  </button>
                 )}
               </>
             )}
@@ -231,32 +202,13 @@ export function TicketTable() {
         }
       />
 
-      <Dialog
+      <TicketPrintDialog
+        tickets={viewingTicket ? [viewingTicket] : []}
         open={!!viewingTicket}
-        onOpenChange={(open) => !open && setViewingTicket(null)}
-      >
-        <DialogContent className="max-w-md bg-white border-none p-0 overflow-hidden shadow-2xl">
-          <div className="p-10 bg-white flex flex-col items-center gap-6 overflow-y-auto max-h-[90vh]">
-            {viewingTicket && <TicketPrintView ticket={viewingTicket} />}
-            <Button
-              className="w-full h-12 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-xs gap-2 rounded-xl active:scale-95 transition-all shadow-lg"
-              onClick={executePrint}
-            >
-              <Printer size={16} /> Print This Ticket
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Print Portal */}
-      {isPrinting &&
-        viewingTicket &&
-        createPortal(
-          <div id="ticket-print-root">
-            <TicketPrintView ticket={viewingTicket} />
-          </div>,
-          document.body,
-        )}
+        onClose={() => setViewingTicket(null)}
+        title="Ticket Preview"
+      />
     </>
   );
 }
+

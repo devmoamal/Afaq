@@ -24,59 +24,61 @@ export function TicketPrintView({ ticket }: TicketPrintViewProps) {
   const barcodeValue = `${ticket.id}-${ticket.booking?.reference || "TKT"}`;
 
   return (
-    <div className="w-full max-w-[500px] mx-auto bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] font-sans text-black flex flex-col ticket-print-source">
-      {/* Header - Airline Branding Only */}
-      <div className="bg-accent-blue px-6 py-5 flex items-center">
-        <div className="flex items-center gap-2.5">
-          <div className="bg-white rounded-md w-8 h-8 flex items-center justify-center shadow-sm">
-            <Plane size={16} className="text-accent-blue fill-accent-blue" />
-          </div>
-          <div className="flex items-baseline gap-1.5">
-            <span className="text-white font-black text-xl italic tracking-tight">
-              Afaq
-            </span>
-            <span className="text-white/70 font-semibold text-xs tracking-wide">
-              Airline
-            </span>
-          </div>
+    <div className="w-full max-w-[500px] mx-auto bg-white rounded-2xl overflow-hidden border border-zinc-100 font-sans text-black flex flex-col ticket-print-source">
+      {/* Header - Official Branding */}
+      <div className="bg-white border-b border-zinc-50 px-6 py-6 flex items-center justify-between">
+        <img src="/images/afaq_blue_logo.png" alt="Afaq Logo" className="h-7 w-auto" />
+        <div className="text-right">
+          <p className="text-[10px] font-bold text-zinc-900 tracking-tight uppercase">Boarding Pass</p>
+          <p className="text-[8px] font-bold text-zinc-400 uppercase tracking-[0.2em]">Official Ticket</p>
         </div>
       </div>
 
-      {/* Passenger Name - Above Route Cards */}
-      <div className="px-6 pt-5">
-        <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mb-1">
-          Passenger
-        </p>
-        <h1
-          className="font-black text-zinc-900 leading-tight tracking-tight"
-          style={{
-            fontSize: `${nameFontSize}px`,
-            wordBreak: "break-word",
-          }}
-        >
-          {ticket.passengerName}
-        </h1>
+      {/* Passenger Name & Seat - Premium Layout */}
+      <div className="px-6 pt-6 flex items-end justify-between">
+        <div>
+          <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mb-1">
+            Passenger Name
+          </p>
+          <h1
+            className="font-black text-zinc-900 leading-tight tracking-tight"
+            style={{
+              fontSize: `${nameFontSize}px`,
+              wordBreak: "break-word",
+            }}
+          >
+            {ticket.passengerName}
+          </h1>
+        </div>
+        <div className="text-right pb-1">
+           <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mb-1">
+            Seat
+          </p>
+          <p className="text-3xl font-black text-accent-blue tracking-tighter leading-none">
+            {ticket.seatNumber || "—"}
+          </p>
+        </div>
       </div>
 
       {/* Route Section */}
-      <div className="px-6 pt-4 pb-4">
+      <div className="px-6 pt-6 pb-6">
         <div className="flex gap-3">
           {/* FROM */}
-          <div className="flex-1 border border-zinc-100 rounded-xl p-4 bg-zinc-50/50">
+          <div className="flex-1 border border-zinc-100 rounded-2xl p-5 bg-zinc-50/30 text-center flex flex-col items-center">
             <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mb-2">
               From
             </p>
             <h2 className="text-4xl font-black tracking-tighter text-zinc-900 leading-none">
               {fromCode}
             </h2>
-            <p className="text-[11px] font-bold text-zinc-500 uppercase mt-2 tracking-wide">
+            <p className="text-[11px] font-bold text-zinc-500 uppercase mt-2 tracking-wide truncate w-full">
               {ticket.flight?.trip?.from}
             </p>
-            <div className="mt-3 pt-3 border-t border-zinc-100">
-              <p className="text-xs font-black text-zinc-900">
+            <div className="mt-4 pt-4 border-t border-zinc-100 w-full">
+              <p className="text-sm font-black text-zinc-900">
                 {format(departureDate, "hh:mm a")}
               </p>
-              <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
+              <p className="text-[10px] font-bold text-zinc-400 mt-1 uppercase">
                 {format(departureDate, "MMM dd, yyyy")}
               </p>
             </div>
@@ -85,28 +87,28 @@ export function TicketPrintView({ ticket }: TicketPrintViewProps) {
           {/* Divider */}
           <div className="flex flex-col items-center justify-center gap-2 py-2">
             <div className="w-px flex-1 border-l border-dashed border-zinc-200" />
-            <div className="p-2 border border-zinc-100 rounded-full bg-white shadow-sm">
-              <Plane size={12} className="text-accent-blue" />
+            <div className="p-2.5 border border-zinc-100 rounded-full bg-white">
+              <Plane size={14} className="text-accent-blue" />
             </div>
             <div className="w-px flex-1 border-l border-dashed border-zinc-200" />
           </div>
 
           {/* TO */}
-          <div className="flex-1 border border-zinc-100 rounded-xl p-4 bg-zinc-50/50">
+          <div className="flex-1 border border-zinc-100 rounded-2xl p-5 bg-zinc-50/30 text-center flex flex-col items-center">
             <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mb-2">
               To
             </p>
             <h2 className="text-4xl font-black tracking-tighter text-accent-blue leading-none">
               {toCode}
             </h2>
-            <p className="text-[11px] font-bold text-zinc-500 uppercase mt-2 tracking-wide">
+            <p className="text-[11px] font-bold text-zinc-500 uppercase mt-2 tracking-wide truncate w-full">
               {ticket.flight?.trip?.to}
             </p>
-            <div className="mt-3 pt-3 border-t border-zinc-100">
-              <p className="text-xs font-black text-zinc-900">
+            <div className="mt-4 pt-4 border-t border-zinc-100 w-full">
+              <p className="text-sm font-black text-zinc-900">
                 {arrivalDate ? format(arrivalDate, "hh:mm a") : "—"}
               </p>
-              <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
+              <p className="text-[10px] font-bold text-zinc-400 mt-1 uppercase">
                 {arrivalDate ? format(arrivalDate, "MMM dd, yyyy") : "—"}
               </p>
             </div>
@@ -116,16 +118,16 @@ export function TicketPrintView({ ticket }: TicketPrintViewProps) {
 
       {/* Details Chips Row */}
       <div className="px-6 pb-6">
-        <div className="grid grid-cols-2 gap-2">
+        <div className="grid grid-cols-2 gap-3">
           {[
             { label: "Flight", value: `FL-${ticket.flightId}` },
-            { label: "Booking Code", value: ticket.booking?.reference || "—" },
+            { label: "Ref", value: ticket.booking?.reference || "—" },
           ].map((item) => (
             <div
               key={item.label}
-              className="border border-zinc-100 rounded-xl p-3 text-center bg-zinc-50/50"
+              className="border border-zinc-100 rounded-2xl p-3 text-center bg-white"
             >
-              <p className="text-sm font-black text-zinc-900 leading-none">
+              <p className="text-xs font-black text-zinc-900 leading-none">
                 {item.value}
               </p>
               <p className="text-[8px] font-bold text-zinc-400 uppercase tracking-wider mt-1.5">
@@ -137,11 +139,8 @@ export function TicketPrintView({ ticket }: TicketPrintViewProps) {
       </div>
 
       {/* Barcode Section */}
-      <div className="relative px-6 pb-6">
-        {/* Ticket cut-out circles */}
-        <div className="absolute -left-3 top-0 w-6 h-6 bg-white rounded-full border border-zinc-100 shadow-inner" />
-        <div className="absolute -right-3 top-0 w-6 h-6 bg-white rounded-full border border-zinc-100 shadow-inner" />
-        <div className="border-t border-dashed border-zinc-200 mb-5" />
+      <div className="relative px-6 pb-8">
+        <div className="border-t border-dashed border-zinc-200 mb-6" />
 
         {/* Barcode */}
         <div className="flex flex-col items-center justify-center py-2 grayscale opacity-90 hover:opacity-100 transition-opacity">

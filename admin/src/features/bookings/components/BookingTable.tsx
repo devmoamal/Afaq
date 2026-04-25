@@ -1,91 +1,13 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import { useBookings, useBookingTickets, useCreateBooking } from "../hooks/useBookings";
 import { Hash, Phone, Mail, Printer, Plus } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Table, Column } from "@/components/Table";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { TicketPrintView } from "@/features/tickets/components/TicketPrintView";
 import { BookingForm } from "./BookingForm";
-
 import { useDebounce } from "@/hooks/useDebounce";
-
-function BookingTicketsPrintDialog({
-  bookingId,
-  open,
-  onClose,
-}: {
-  bookingId: number | null;
-  open: boolean;
-  onClose: () => void;
-}) {
-  const { data: rawTickets, isLoading } = useBookingTickets(bookingId);
-  const tickets = (rawTickets as any)?.data ?? rawTickets ?? [];
-  const [printTicket, setPrintTicket] = useState<any>(null);
-
-  const handlePrint = (ticket: any) => {
-    setPrintTicket(ticket);
-    // Wait for portal to mount, then print
-    requestAnimationFrame(() => {
-      setTimeout(() => {
-        window.print();
-        setPrintTicket(null);
-      }, 80);
-    });
-  };
-
-  return (
-    <>
-      <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-        <DialogContent className="max-w-xl bg-white border-zinc-100 p-0 overflow-hidden shadow-2xl rounded-2xl">
-          <DialogHeader className="p-4 border-b border-zinc-100">
-            <DialogTitle className="text-sm font-bold text-zinc-900">
-              Booking Tickets
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="overflow-y-auto max-h-[78vh] p-6 space-y-8">
-            {isLoading ? (
-              <div className="flex items-center justify-center h-32 text-zinc-400 text-sm font-medium">
-                Loading tickets...
-              </div>
-            ) : tickets.length === 0 ? (
-              <div className="flex items-center justify-center h-32 text-zinc-400 text-sm font-medium">
-                No tickets found for this booking.
-              </div>
-            ) : (
-              tickets.map((ticket: any, i: number) => (
-                <div key={ticket.id} className="space-y-3">
-                  {tickets.length > 1 && (
-                    <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest">
-                      Ticket {i + 1} of {tickets.length}
-                    </p>
-                  )}
-                  <TicketPrintView ticket={ticket} />
-                  <Button
-                    className="w-full h-10 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-xs gap-2 rounded-xl active:scale-95 transition-all"
-                    onClick={() => handlePrint(ticket)}
-                  >
-                    <Printer size={13} /> Print This Ticket
-                  </Button>
-                </div>
-              ))
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Print Portal - renders outside dialog, only this is visible when printing */}
-      {printTicket && createPortal(
-        <div id="ticket-print-root">
-          <TicketPrintView ticket={printTicket} />
-        </div>,
-        document.body
-      )}
-    </>
-  );
-}
+import { TicketPrintDialog } from "@/components/TicketPrintDialog";
 
 export function BookingTable() {
   const [page, setPage] = useState(1);
@@ -255,10 +177,11 @@ export function BookingTable() {
         </DialogContent>
       </Dialog>
 
-      <BookingTicketsPrintDialog
+      <TicketPrintDialog
         bookingId={printBookingId}
         open={!!printBookingId}
         onClose={() => setPrintBookingId(null)}
+        title="Booking Tickets"
       />
     </>
   );
