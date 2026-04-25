@@ -1,0 +1,75 @@
+version: "3.8"
+
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    networks:
+      coolify:
+        aliases:
+          - ehmisly-server
+      default:
+
+    environment:
+      - SERVICE_URL_SERVER_7001
+      - NODE_ENV=${NODE_ENV:-production}
+      - HOST=${HOST:-0.0.0.0}
+      - PORT=${PORT:-7001}
+      - POSTGRESQL_URL=${POSTGRESQL_URL}
+      - JWT_SECRET=${JWT_SECRET}
+      - TZ=Asia/Baghdad
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:7001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  admin:
+    build:
+      context: .
+      dockerfile: admin/Dockerfile
+    environment:
+      - SERVICE_URL_ADMIN_7002
+      - VITE_API_URL=${VITE_API_URL}
+      - VITE_ADMIN_PORT=${VITE_ADMIN_PORT:-7002}
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://localhost:7002/ | grep -q 'html' || exit 1",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+  # client:
+  #   build:
+  #     context: .
+  #     dockerfile: client/Dockerfile
+  #     args:
+  #       - VITE_API_URL=${VITE_API_URL}
+  #       - VITE_BOT_USERNAME=${VITE_BOT_USERNAME}
+  #   environment:
+  #     - SERVICE_URL_CLIENT_3112
+  #     - VITE_CLIENT_PORT=${VITE_CLIENT_PORT:-3112}
+  #   restart: unless-stopped
+  #   healthcheck:
+  #     test:
+  #       [
+  #         "CMD-SHELL",
+  #         "wget -qO- http://localhost:3112/ | grep -q 'html' || exit 1",
+  #       ]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 3
+  #     start_period: 5s
+
+networks:
+  default:
+  coolify:
+    external: true
