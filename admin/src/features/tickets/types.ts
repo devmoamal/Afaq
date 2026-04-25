@@ -1,7 +1,6 @@
 import { Flight } from "../flights/types";
 import { Trip as Route } from "../routes/types";
 
-export type TicketStatus = "confirmed" | "cancelled" | "awaiting";
 
 export type Ticket = {
   id: number;
@@ -10,7 +9,6 @@ export type Ticket = {
   passengerName: string;
   seatNumber: string | null;
   price: string | number;
-  status: TicketStatus;
   createdAt: string;
   updatedAt: string;
 };

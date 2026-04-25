@@ -1,32 +1,18 @@
 import { useState } from "react";
-import { useTickets, useCancelTicket } from "../hooks/useTickets";
+import { useTickets } from "../hooks/useTickets";
 import { Badge } from "@/components/ui/badge";
-import { TicketStatus } from "../types";
-import {
-  Printer,
-  Plane,
-  Wallet,
-  Ban,
-  Trash2,
-  Pencil,
-  Filter,
-} from "lucide-react";
+
+import { Printer, Plane, Wallet, Trash2, Pencil } from "lucide-react";
 import { useAuthStore } from "@/features/auth/stores/auth.store";
 import { cn } from "@/lib/utils";
 import { Table, Column } from "@/components/Table";
 import { useDebounce } from "@/hooks/useDebounce";
 import { TicketPrintDialog } from "@/components/TicketPrintDialog";
 
-const STATUS_VARIANTS: Record<TicketStatus, string> = {
-  confirmed: "bg-emerald-50 text-emerald-600 border-emerald-100",
-  awaiting: "bg-blue-50 text-blue-600 border-blue-100",
-  cancelled: "bg-red-50 text-red-600 border-red-100",
-};
-
 export function TicketTable() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [viewingTicket, setViewingTicket] = useState<any>(null);
   const debouncedSearch = useDebounce(search, 300);
@@ -35,8 +21,9 @@ export function TicketTable() {
     data: rawData,
     isLoading,
     isFetching,
-  } = useTickets(page, 10, debouncedSearch, sortOrder, statusFilter);
-  const cancelMutation = useCancelTicket();
+  } = useTickets(page, 10, debouncedSearch, sortOrder);
+  const cancelMutation = { isPending: false, variables: null }; // Placeholder to avoid breaking logic if still referenced
+
   const adminUser = useAuthStore((state) => state.adminUser);
   const userRole = adminUser?.role || "Booker";
   const canManage = userRole === "Owner" || userRole === "Admin";
@@ -91,64 +78,48 @@ export function TicketTable() {
       header: "Price",
       align: "right",
       accessor: (t) => (
-        <div className="flex items-center justify-end gap-3">
-          <div className="flex items-center gap-1 px-1.5 py-0.5 bg-zinc-50 border border-zinc-200 rounded text-zinc-900">
-            <Wallet size={10} className="text-zinc-300" />
-            <span className="text-[11px] font-bold tracking-tight">
-              {Number(t.price).toLocaleString()} IQD
-            </span>
-            <span className="text-[9px] font-medium text-zinc-400 ml-0.5">
-              /unit
-            </span>
-          </div>
-          <Badge
-            variant="outline"
-            className={cn(
-              "text-[9px] font-bold tracking-wider rounded-full h-5 px-2",
-              (STATUS_VARIANTS as any)[t.status],
-            )}
+        <div className="flex items-center justify-end gap-1 px-1.5 py-0.5 bg-zinc-50 border border-zinc-200 rounded text-zinc-900 w-fit ml-auto">
+          <Wallet size={10} className="text-zinc-300" />
+          <span className="text-[11px] font-bold tracking-tight">
+            {Number(t.price).toLocaleString()}
+          </span>
+          <span className="text-[9px] font-medium text-zinc-400 ml-0.5 uppercase tracking-tighter">
+            IQD
+          </span>
+        </div>
+      ),
+    },
+    {
+      header: "Created At",
+      accessor: (t) => (
+        <span className="text-[11px] font-bold text-black tracking-tight">
+          {t.createdAt
+            ? new Date(t.createdAt).toLocaleDateString("en-GB", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+              })
+            : "—"}
+        </span>
+      ),
+    },
+    {
+      header: "Actions",
+      align: "right",
+      accessor: (t) => (
+        <div className="flex items-center justify-end gap-1">
+          <button
+            className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-accent-blue hover:bg-blue-50 rounded transition-colors"
+            onClick={() => setViewingTicket(t)}
           >
-            {t.status}
-          </Badge>
-          <div className="flex items-center gap-1 ml-2">
-            <button
-              className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-accent-blue hover:bg-blue-50 rounded transition-colors"
-              onClick={() => setViewingTicket(t)}
-            >
-              <Printer size={13} />
-            </button>
+            <Printer size={13} />
+          </button>
 
-            {canManage && (
-              <>
-                <button
-                  className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded transition-colors"
-                >
-                  <Pencil size={12} />
-                </button>
-                {t.status !== "cancelled" ? (
-                  <button
-                    className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors"
-                    onClick={() => {
-                      if (confirm("Revoke this ticket?"))
-                        cancelMutation.mutate(t.id);
-                    }}
-                    disabled={
-                      cancelMutation.isPending &&
-                      cancelMutation.variables === t.id
-                    }
-                  >
-                    <Ban size={12} />
-                  </button>
-                ) : (
-                  <button
-                    className="h-7 w-7 flex items-center justify-center text-zinc-300 cursor-not-allowed"
-                  >
-                    <Trash2 size={12} />
-                  </button>
-                )}
-              </>
-            )}
-          </div>
+          {canManage && (
+            <button className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded transition-colors">
+              <Pencil size={12} />
+            </button>
+          )}
         </div>
       ),
     },
@@ -179,27 +150,6 @@ export function TicketTable() {
           order: sortOrder,
           onToggle: () => setSortOrder(sortOrder === "desc" ? "asc" : "desc"),
         }}
-        actions={
-          <div className="relative group">
-            <Filter
-              size={14}
-              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 group-hover:text-zinc-600 transition-colors pointer-events-none"
-            />
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-9 pl-8 pr-3 bg-white border border-zinc-200 rounded-lg text-[11px] font-bold text-zinc-600 outline-none focus:ring-1 focus:ring-accent-blue focus:border-accent-blue transition-all appearance-none min-w-[120px] cursor-pointer hover:bg-zinc-50"
-            >
-              <option value="">All Statuses</option>
-              <option value="confirmed">Confirmed</option>
-              <option value="awaiting">Awaiting</option>
-              <option value="cancelled">Cancelled</option>
-            </select>
-          </div>
-        }
       />
 
       <TicketPrintDialog
@@ -211,4 +161,3 @@ export function TicketTable() {
     </>
   );
 }
-
