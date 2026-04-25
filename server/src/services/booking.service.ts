@@ -3,8 +3,9 @@ import { bookingsTable, ticketsTable, flightsTable, routesTable } from "@/db/sch
 import { bookingRepository } from "@/repositories/booking.repository";
 import { BadRequestError } from "@/lib/error";
 import { generateReference, paginateResponse } from "@/utils";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, inArray, and, not } from "drizzle-orm";
 import { ensureExists } from "@/utils/assertions";
+import { findBestSeats } from "@/utils/seating";
 import type { createBookingSchema } from "@afaq/shared";
 import type { z } from "zod";
 
@@ -72,9 +73,14 @@ export const bookingService = {
 
   async create(input: CreateBooking) {
     return db.transaction(async (tx) => {
-      // 1. Check available seats
+      // 1. Check available seats and get flight info
       const flight = await tx
-        .select()
+        .select({
+          id: flightsTable.id,
+          availableSeats: flightsTable.availableSeats,
+          status: flightsTable.status,
+          totalSeats: sql<number>`(select total_seats from aircrafts where id = ${flightsTable.aircraftId})`
+        })
         .from(flightsTable)
         .where(eq(flightsTable.id, input.flightId))
         .limit(1);
@@ -89,7 +95,33 @@ export const bookingService = {
         throw new BadRequestError("Flight is not available for booking");
       }
 
-      // 2. Create booking
+      // 2. Fetch occupied seats for this flight
+      const existingTickets = await tx
+        .select({ seatNumber: ticketsTable.seatNumber })
+        .from(ticketsTable)
+        .where(
+          and(
+            eq(ticketsTable.flightId, input.flightId),
+            not(eq(ticketsTable.status, "cancelled"))
+          )
+        );
+      
+      const occupiedSeats = existingTickets
+        .map(t => t.seatNumber)
+        .filter((s): s is string => !!s);
+
+      // 3. Assign seats
+      const assignedSeats = findBestSeats(
+        Number(flight[0].totalSeats),
+        occupiedSeats,
+        input.passengers.length
+      );
+
+      if (assignedSeats.length < input.passengers.length) {
+        throw new BadRequestError("Could not find enough available seats on this flight.");
+      }
+
+      // 4. Create booking
       const reference = generateReference();
       const [booking] = await tx
         .insert(bookingsTable)
@@ -102,19 +134,19 @@ export const bookingService = {
         })
         .returning();
 
-      // 3. Create tickets
+      // 5. Create tickets with assigned seats
       const unitPrice = input.price / input.passengers.length;
-      const ticketRows = input.passengers.map((p) => ({
+      const ticketRows = input.passengers.map((p, index) => ({
         bookingId: booking.id,
         flightId: input.flightId,
         passengerName: p.passengerName,
-        seatNumber: p.seatNumber ?? null,
+        seatNumber: assignedSeats[index],
         price: String(unitPrice),
         status: "confirmed" as const,
       }));
       const createdTickets = await tx.insert(ticketsTable).values(ticketRows).returning();
 
-      // 4. Decrement seats atomically
+      // 6. Decrement seats atomically
       await tx
         .update(flightsTable)
         .set({ availableSeats: sql`${flightsTable.availableSeats} - ${input.passengers.length}` })

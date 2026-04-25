@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useDebounce } from "@/hooks/useDebounce";
-import { Plane, Plus, Trash2, User } from "lucide-react";
+import { Plane, Plus, Trash2, User, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 interface BookingFormProps {
@@ -19,6 +19,7 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
   const [flightSearch, setFlightSearch] = useState("");
   const [selectedFlightDisplay, setSelectedFlightDisplay] = useState("");
   const [isFlightDropdownOpen, setIsFlightDropdownOpen] = useState(false);
+  const [availableSeats, setAvailableSeats] = useState<number | null>(null);
   const debouncedFlightSearch = useDebounce(flightSearch, 300);
 
   const { data: rawFlights } = useFlights(1, 10, debouncedFlightSearch, "desc", "scheduled");
@@ -30,6 +31,8 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
     control,
     watch,
     setValue,
+    setError,
+    clearErrors,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(createBookingSchema),
@@ -51,29 +54,52 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
   const selectedFlightId = watch("flightId");
   const passengers = watch("passengers");
 
-  // Calculate total price
+  // Calculate total price and check seat availability
   useEffect(() => {
     if (selectedFlightId && flights) {
       const flight = flights.find((f: any) => f.id === Number(selectedFlightId));
       if (flight) {
         const totalPrice = Number(flight.price) * passengers.length;
         setValue("price", totalPrice);
+        setAvailableSeats(flight.availableSeats);
+
+        if (passengers.length > flight.availableSeats) {
+          setError("passengers", { 
+            type: "manual", 
+            message: `Only ${flight.availableSeats} seats available on this flight.` 
+          });
+        } else {
+          clearErrors("passengers");
+        }
       }
     }
-  }, [selectedFlightId, passengers.length, flights, setValue]);
+  }, [selectedFlightId, passengers.length, flights, setValue, setError, clearErrors]);
 
   const handleSelectFlight = (f: any) => {
     setValue("flightId", f.id);
     setSelectedFlightDisplay(`${f.trip.from} → ${f.trip.to} (FL-${f.id})`);
     setFlightSearch("");
     setIsFlightDropdownOpen(false);
+    setAvailableSeats(f.availableSeats);
   };
+
+  const isAddingDisabled = availableSeats !== null && passengers.length >= availableSeats;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 max-h-[80vh] overflow-y-auto px-1 pb-4">
       {/* Flight Selection */}
       <div className="space-y-1.5 relative">
-        <Label className="text-[11px] font-semibold text-zinc-500 ml-1">Select Flight</Label>
+        <div className="flex items-center justify-between ml-1">
+          <Label className="text-[11px] font-semibold text-zinc-500">Select Flight</Label>
+          {availableSeats !== null && (
+            <span className={cn(
+              "text-[10px] font-bold px-1.5 py-0.5 rounded",
+              availableSeats === 0 ? "bg-red-50 text-red-600" : "bg-blue-50 text-accent-blue"
+            )}>
+              {availableSeats} Seats Left
+            </span>
+          )}
+        </div>
         <div className="relative">
           <Input
             value={isFlightDropdownOpen ? flightSearch : selectedFlightDisplay || flightSearch}
@@ -99,12 +125,24 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
                     key={f.id}
                     type="button"
                     onClick={() => handleSelectFlight(f)}
-                    className="w-full px-3 py-2.5 flex flex-col items-start hover:bg-zinc-50 transition-colors border-b border-zinc-50 last:border-0"
+                    disabled={f.availableSeats === 0}
+                    className={cn(
+                      "w-full px-3 py-2.5 flex flex-col items-start hover:bg-zinc-50 transition-colors border-b border-zinc-50 last:border-0",
+                      f.availableSeats === 0 && "opacity-50 grayscale cursor-not-allowed"
+                    )}
                   >
-                    <div className="flex items-center gap-2">
-                      <Plane size={12} className="text-zinc-400" />
-                      <span className="text-[12px] font-bold text-zinc-900">
-                        {f.trip.from} → {f.trip.to}
+                    <div className="flex items-center justify-between w-full">
+                      <div className="flex items-center gap-2">
+                        <Plane size={12} className="text-zinc-400" />
+                        <span className="text-[12px] font-bold text-zinc-900">
+                          {f.trip.from} → {f.trip.to}
+                        </span>
+                      </div>
+                      <span className={cn(
+                        "text-[9px] font-bold px-1 rounded",
+                        f.availableSeats === 0 ? "text-red-500" : "text-zinc-400"
+                      )}>
+                        {f.availableSeats} LEFT
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
@@ -183,8 +221,12 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
               type="button"
               variant="outline"
               size="sm"
+              disabled={isAddingDisabled}
               onClick={() => append({ passengerName: "" })}
-              className="h-6 px-2 text-[9px] font-bold gap-1 rounded-md border-zinc-200"
+              className={cn(
+                "h-6 px-2 text-[9px] font-bold gap-1 rounded-md border-zinc-200",
+                isAddingDisabled && "opacity-50 cursor-not-allowed"
+              )}
             >
               <Plus size={10} /> Add
             </Button>
@@ -216,7 +258,9 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
             ))}
           </div>
           {errors.passengers && (
-             <p className="text-[10px] text-red-500 font-medium ml-1">{errors.passengers.message as string}</p>
+             <p className="text-[10px] text-red-500 font-bold ml-1 flex items-center gap-1 mt-1">
+               <Info size={10} /> {errors.passengers.message as string}
+             </p>
           )}
         </div>
       </div>
@@ -232,8 +276,8 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
 
         <Button
           type="submit"
-          disabled={loading}
-          className="h-9 px-6 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[11px] rounded-lg active:scale-95 transition-all"
+          disabled={loading || !!errors.passengers}
+          className="h-9 px-6 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[11px] rounded-lg active:scale-95 transition-all shadow-md shadow-blue-100 disabled:bg-zinc-200 disabled:shadow-none"
         >
           {loading ? "Processing..." : "Confirm Booking"}
         </Button>
