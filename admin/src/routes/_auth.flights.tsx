@@ -5,7 +5,7 @@ import { RoleGuard } from "@/components/RoleGuard";
 
 export const Route = createFileRoute("/_auth/flights")({
   component: () => (
-    <RoleGuard allowedRoles={["Owner", "Admin"]}>
+    <RoleGuard allowedRoles={["Owner", "Admin", "Booker"]}>
       <FlightsPage />
     </RoleGuard>
   ),

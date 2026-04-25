@@ -29,7 +29,20 @@ export function App() {
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
       <Modal />
-      <Toaster richColors position="top-right" />
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          style: {
+            fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
+            fontSize: "12px",
+            fontWeight: "600",
+            borderRadius: "10px",
+            border: "1px solid #e4e4e7",
+            boxShadow: "none",
+            padding: "12px 14px",
+          },
+        }}
+      />
     </QueryClientProvider>
   );
 }
