@@ -16,6 +16,6 @@
     "build:server": "bun run --filter @afaq/server build"
   },
   "overrides": {
-    "zod": "^4.3.6"
+    "zod": "4.3.6"
   }
 }
