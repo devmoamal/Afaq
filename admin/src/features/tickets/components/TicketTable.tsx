@@ -21,9 +21,7 @@ import { Table, Column } from "@/components/Table";
 import { useDebounce } from "@/hooks/useDebounce";
 
 import { TicketPrintView } from "./TicketPrintView";
-  Dialog,
-  DialogContent,
-} from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 
 const STATUS_VARIANTS: Record<TicketStatus, string> = {
   confirmed: "bg-emerald-50 text-emerald-600 border-emerald-100",
@@ -120,7 +118,9 @@ export function TicketTable() {
             <span className="text-[11px] font-bold tracking-tight">
               {Number(t.price).toLocaleString()} IQD
             </span>
-            <span className="text-[9px] font-medium text-zinc-400 ml-0.5">/unit</span>
+            <span className="text-[9px] font-medium text-zinc-400 ml-0.5">
+              /unit
+            </span>
           </div>
           <Badge
             variant="outline"
@@ -210,7 +210,10 @@ export function TicketTable() {
         }}
         actions={
           <div className="relative group">
-            <Filter size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 group-hover:text-zinc-600 transition-colors pointer-events-none" />
+            <Filter
+              size={14}
+              className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 group-hover:text-zinc-600 transition-colors pointer-events-none"
+            />
             <select
               value={statusFilter}
               onChange={(e) => {
@@ -246,12 +249,14 @@ export function TicketTable() {
       </Dialog>
 
       {/* Print Portal */}
-      {isPrinting && viewingTicket && createPortal(
-        <div id="ticket-print-root">
-          <TicketPrintView ticket={viewingTicket} />
-        </div>,
-        document.body
-      )}
+      {isPrinting &&
+        viewingTicket &&
+        createPortal(
+          <div id="ticket-print-root">
+            <TicketPrintView ticket={viewingTicket} />
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
