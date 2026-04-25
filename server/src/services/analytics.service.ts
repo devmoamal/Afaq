@@ -31,14 +31,14 @@ export const analyticsService = {
     };
 
     const calculatePercentage = (cur: number, pre: number) => {
-      if (pre === 0) return cur > 0 ? 100 : 0;
+      if (pre === 0) return null;
       return Math.round(((cur - pre) / pre) * 100);
     };
 
     const percentages = {
-      bookings: calculatePercentage(currentPeriod.bookings, previousPeriod.bookings),
-      revenue: calculatePercentage(currentPeriod.revenue, previousPeriod.revenue),
-      flights: calculatePercentage(currentPeriod.flights, previousPeriod.flights),
+      bookings: calculatePercentage(Number(currentPeriod.bookings || 0), Number(previousPeriod.bookings || 0)),
+      revenue: calculatePercentage(Number(currentPeriod.revenue || 0), Number(previousPeriod.revenue || 0)),
+      flights: calculatePercentage(Number(currentPeriod.flights || 0), Number(previousPeriod.flights || 0)),
     };
 
     return {
