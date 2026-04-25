@@ -45,7 +45,7 @@ export function TicketPrintDialog({
   return (
     <>
       <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-        <DialogContent className="max-w-xl bg-white border-zinc-100 p-0 overflow-hidden shadow-2xl rounded-2xl">
+        <DialogContent className="max-w-xl bg-white border-zinc-100 p-0 overflow-hidden rounded-2xl">
           <DialogHeader className="p-4 border-b border-zinc-100">
             <DialogTitle className="text-sm font-bold text-zinc-900">
               {title}
@@ -80,7 +80,7 @@ export function TicketPrintDialog({
                     <TicketPrintView ticket={ticket} />
                   </div>
                   <Button
-                    className="w-full h-10 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[11px] gap-2 rounded-xl active:scale-95 transition-all"
+                    className="h-9 px-6 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[11px] rounded-lg active:scale-95 transition-all disabled:bg-zinc-200"
                     onClick={() => handlePrint(ticket)}
                   >
                     <Printer size={13} /> Print This Ticket

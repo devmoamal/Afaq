@@ -149,7 +149,7 @@ export function BookingTable() {
         actions={
           <Button
             onClick={() => setIsCreateModalOpen(true)}
-            className="h-9 px-4 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[11px] gap-2 rounded-lg active:scale-95 transition-all shadow-sm"
+            className="h-9 px-4 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[11px] gap-2 rounded-lg active:scale-95 transition-all border-none"
           >
             <Plus size={14} /> Create Booking
           </Button>

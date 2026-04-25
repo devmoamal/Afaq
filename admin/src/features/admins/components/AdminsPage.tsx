@@ -54,14 +54,14 @@ export function AdminsPage() {
     {
       header: "ID",
       accessor: (admin) => (
-        <span className="font-mono text-[10px] text-zinc-400 font-bold">
+        <span className="font-mono text-[10px] text-zinc-400 font-bold tracking-tighter">
           #{admin.id}
         </span>
       ),
-      className: "w-12",
+      className: "w-[100px]",
     },
     {
-      header: "Admin Card",
+      header: "Admin",
       accessor: (admin) => (
         <div className="flex items-center gap-2.5">
           <Avatar className="h-8 w-8 border border-zinc-100 bg-white">
@@ -103,7 +103,7 @@ export function AdminsPage() {
 
   if (isOwner) {
     columns.push({
-      header: "Controls",
+      header: "Actions",
       align: "right",
       accessor: (admin) => (
         <div className="flex items-center justify-end gap-1">
@@ -150,10 +150,10 @@ export function AdminsPage() {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in px-4 py-8 h-full">
+    <div className="space-y-6 animate-fade-in px-4 py-8">
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-0.5">
-          <h1 className="text-2xl font-bold text-black tracking-tight leading-none">
+          <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
             Admins
           </h1>
         </div>

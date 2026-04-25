@@ -11,7 +11,7 @@ export function LoginPage() {
           <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.3em]">Administrator Portal</p>
         </div>
 
-        <div className="bg-white border border-zinc-200 p-8 rounded-3xl shadow-sm">
+        <div className="bg-white border border-zinc-200 p-8 rounded-3xl">
           <LoginForm />
         </div>
       </div>
