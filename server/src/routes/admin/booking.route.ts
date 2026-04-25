@@ -27,6 +27,12 @@ adminBookingRouter.get("/:id", validateParams(idParamSchema), async (c) => {
   return Response.success(c, data);
 });
 
+adminBookingRouter.get("/:id/tickets", validateParams(idParamSchema), async (c) => {
+  const { id } = c.req.valid("param");
+  const data = await bookingService.getTickets(id);
+  return Response.success(c, data);
+});
+
 adminBookingRouter.post("/", validateBody(createBookingSchema), async (c) => {
   const body = c.req.valid("json");
   const data = await bookingService.create(body);

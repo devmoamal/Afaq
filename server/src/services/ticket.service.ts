@@ -8,12 +8,14 @@ export const ticketService = {
     limit: number,
     search?: string,
     sortOrder: "asc" | "desc" = "desc",
+    status?: string,
   ) {
     const { data, total } = await ticketRepository.findAll(
       page,
       limit,
       search,
       sortOrder,
+      status,
     );
     return paginateResponse(data, total, page, limit);
   },

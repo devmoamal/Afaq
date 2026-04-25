@@ -20,18 +20,17 @@ export const routeRepository = {
       ? or(
           ilike(routesTable.from, `%${search}%`),
           ilike(routesTable.to, `%${search}%`),
-          ilike(routesTable.flightNumber, `%${search}%`),
+
         )
       : undefined;
 
     const [rows, countResult] = await Promise.all([
-      db
-        .select()
-        .from(routesTable)
-        .where(whereClause)
-        .orderBy(sortOrder === "desc" ? desc(routesTable.id) : asc(routesTable.id))
-        .limit(limit)
-        .offset(offset),
+      db.query.routesTable.findMany({
+        where: whereClause,
+        orderBy: sortOrder === "desc" ? desc(routesTable.id) : asc(routesTable.id),
+        limit: limit,
+        offset: offset,
+      }),
       db
         .select({ count: sql<number>`count(*)` })
         .from(routesTable)
@@ -42,12 +41,11 @@ export const routeRepository = {
   },
 
   async findById(id: number) {
-    const result = await db
-      .select()
-      .from(routesTable)
-      .where(eq(routesTable.id, id))
-      .limit(1);
-    return result[0] ?? null;
+    return (
+      (await db.query.routesTable.findFirst({
+        where: eq(routesTable.id, id),
+      })) ?? null
+    );
   },
 
   async create(data: CreateTrip) {

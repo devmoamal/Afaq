@@ -28,13 +28,12 @@ export const bookingRepository = {
       : undefined;
 
     const [rows, countResult] = await Promise.all([
-      db
-        .select()
-        .from(bookingsTable)
-        .where(whereClause)
-        .orderBy(sortOrder === "desc" ? desc(bookingsTable.id) : asc(bookingsTable.id))
-        .limit(limit)
-        .offset(offset),
+      db.query.bookingsTable.findMany({
+        where: whereClause,
+        orderBy: sortOrder === "desc" ? desc(bookingsTable.id) : asc(bookingsTable.id),
+        limit: limit,
+        offset: offset,
+      }),
       db
         .select({ count: sql<number>`count(*)` })
         .from(bookingsTable)
@@ -44,12 +43,11 @@ export const bookingRepository = {
   },
 
   async findById(id: number) {
-    const result = await db
-      .select()
-      .from(bookingsTable)
-      .where(eq(bookingsTable.id, id))
-      .limit(1);
-    return result[0] ?? null;
+    return (
+      (await db.query.bookingsTable.findFirst({
+        where: eq(bookingsTable.id, id),
+      })) ?? null
+    );
   },
 
   async findByReference(reference: string) {

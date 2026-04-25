@@ -15,8 +15,8 @@ adminTicketRouter.use("*", authMiddleware);
 adminTicketRouter.use("*", roleGuard(["Owner", "Admin", "Booker"]));
 
 adminTicketRouter.get("/", validateQuery(paginationSchema), async (c) => {
-  const { page, limit, search, sortOrder } = c.req.valid("query");
-  const data = await ticketService.getAll(page, limit, search, sortOrder);
+  const { page, limit, search, sortOrder, status } = c.req.valid("query");
+  const data = await ticketService.getAll(page, limit, search, sortOrder, status);
   return Response.success(c, data);
 });
 

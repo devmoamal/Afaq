@@ -1,5 +1,5 @@
 import { db } from "@/db";
-import { bookingsTable, ticketsTable, flightsTable } from "@/db/schema";
+import { bookingsTable, ticketsTable, flightsTable, routesTable } from "@/db/schema";
 import { bookingRepository } from "@/repositories/booking.repository";
 import { BadRequestError } from "@/lib/error";
 import { generateReference, paginateResponse } from "@/utils";
@@ -31,6 +31,45 @@ export const bookingService = {
     return ensureExists(booking, "Booking", id);
   },
 
+  async getTickets(bookingId: number) {
+    const rows = await db
+      .select({
+        id: ticketsTable.id,
+        bookingId: ticketsTable.bookingId,
+        flightId: ticketsTable.flightId,
+        passengerName: ticketsTable.passengerName,
+        seatNumber: ticketsTable.seatNumber,
+        price: ticketsTable.price,
+        status: ticketsTable.status,
+        departureTime: flightsTable.departureTime,
+        arrivalTime: flightsTable.arrivalTime,
+        from: routesTable.from,
+        to: routesTable.to,
+        bookingReference: bookingsTable.reference,
+      })
+      .from(ticketsTable)
+      .leftJoin(flightsTable, eq(ticketsTable.flightId, flightsTable.id))
+      .leftJoin(routesTable, eq(flightsTable.tripId, routesTable.id))
+      .leftJoin(bookingsTable, eq(ticketsTable.bookingId, bookingsTable.id))
+      .where(eq(ticketsTable.bookingId, bookingId));
+
+    return rows.map((row) => ({
+      id: row.id,
+      bookingId: row.bookingId,
+      flightId: row.flightId,
+      passengerName: row.passengerName,
+      seatNumber: row.seatNumber,
+      price: row.price,
+      status: row.status,
+      booking: { reference: row.bookingReference },
+      flight: {
+        departureTime: row.departureTime,
+        arrivalTime: row.arrivalTime,
+        trip: { from: row.from, to: row.to },
+      },
+    }));
+  },
+
   async create(input: CreateBooking) {
     return db.transaction(async (tx) => {
       // 1. Check available seats
@@ -59,16 +98,18 @@ export const bookingService = {
           customerName: input.customerName,
           customerPhone: input.customerPhone,
           customerEmail: input.customerEmail,
+          totalPrice: String(input.price),
         })
         .returning();
 
       // 3. Create tickets
+      const unitPrice = input.price / input.passengers.length;
       const ticketRows = input.passengers.map((p) => ({
         bookingId: booking.id,
         flightId: input.flightId,
         passengerName: p.passengerName,
         seatNumber: p.seatNumber ?? null,
-        price: String(input.price),
+        price: String(unitPrice),
         status: "confirmed" as const,
       }));
       const createdTickets = await tx.insert(ticketsTable).values(ticketRows).returning();

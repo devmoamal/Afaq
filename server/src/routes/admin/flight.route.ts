@@ -22,8 +22,9 @@ adminFlightRouter.get("/", async (c) => {
   const limit = parseInt(c.req.query("limit") || "10");
   const search = c.req.query("search");
   const sortOrder = (c.req.query("sortOrder") as "asc" | "desc") || "desc";
+  const status = c.req.query("status");
 
-  const data = await flightService.getAll(page, limit, search, sortOrder);
+  const data = await flightService.getAll(page, limit, search, sortOrder, status);
   return Response.success(c, data);
 });
 

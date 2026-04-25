@@ -19,18 +19,18 @@ export const adminRepository = {
       : undefined;
 
     const [rows, countResult] = await Promise.all([
-      db
-        .select({
-          id: adminsTable.id,
-          name: adminsTable.name,
-          email: adminsTable.email,
-          role: adminsTable.role,
-        })
-        .from(adminsTable)
-        .where(whereClause)
-        .orderBy(sortOrder === "desc" ? desc(adminsTable.id) : asc(adminsTable.id))
-        .limit(limit)
-        .offset(offset),
+      db.query.adminsTable.findMany({
+        columns: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+        },
+        where: whereClause,
+        orderBy: sortOrder === "desc" ? desc(adminsTable.id) : asc(adminsTable.id),
+        limit: limit,
+        offset: offset,
+      }),
       db
         .select({ count: sql<number>`count(*)` })
         .from(adminsTable)
@@ -41,20 +41,18 @@ export const adminRepository = {
   },
 
   async findByEmail(email: string) {
-    const result = await db
-      .select()
-      .from(adminsTable)
-      .where(eq(adminsTable.email, email))
-      .limit(1);
-    return result[0] ?? null;
+    return (
+      (await db.query.adminsTable.findFirst({
+        where: eq(adminsTable.email, email),
+      })) ?? null
+    );
   },
 
   async findById(id: number) {
-    const result = await db
-      .select()
-      .from(adminsTable)
-      .where(eq(adminsTable.id, id))
-      .limit(1);
-    return result[0] ?? null;
+    return (
+      (await db.query.adminsTable.findFirst({
+        where: eq(adminsTable.id, id),
+      })) ?? null
+    );
   },
 };

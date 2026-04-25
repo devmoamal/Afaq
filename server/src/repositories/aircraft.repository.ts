@@ -24,13 +24,12 @@ export const aircraftRepository = {
       : undefined;
 
     const [rows, countResult] = await Promise.all([
-      db
-        .select()
-        .from(aircraftsTable)
-        .where(whereClause)
-        .orderBy(sortOrder === "desc" ? desc(aircraftsTable.id) : asc(aircraftsTable.id))
-        .limit(limit)
-        .offset(offset),
+      db.query.aircraftsTable.findMany({
+        where: whereClause,
+        orderBy: sortOrder === "desc" ? desc(aircraftsTable.id) : asc(aircraftsTable.id),
+        limit: limit,
+        offset: offset,
+      }),
       db
         .select({ count: sql<number>`count(*)` })
         .from(aircraftsTable)
@@ -41,12 +40,11 @@ export const aircraftRepository = {
   },
 
   async findById(id: number) {
-    const result = await db
-      .select()
-      .from(aircraftsTable)
-      .where(eq(aircraftsTable.id, id))
-      .limit(1);
-    return result[0] ?? null;
+    return (
+      (await db.query.aircraftsTable.findFirst({
+        where: eq(aircraftsTable.id, id),
+      })) ?? null
+    );
   },
 
   async create(data: CreateAircraft) {

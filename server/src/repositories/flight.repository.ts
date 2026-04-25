@@ -40,28 +40,22 @@ export const flightRepository = {
     const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
 
     const [rows, countResult] = await Promise.all([
-      db
-        .select()
-        .from(flightsTable)
-        .leftJoin(routesTable, eq(flightsTable.tripId, routesTable.id))
-        .leftJoin(
-          aircraftsTable,
-          eq(flightsTable.aircraftId, aircraftsTable.id),
-        )
-        .where(whereClause)
-        .orderBy(
+      db.query.flightsTable.findMany({
+        where: whereClause,
+        with: {
+          trip: true,
+          aircraft: true,
+        },
+        orderBy:
           sortOrder === "desc" ? desc(flightsTable.id) : asc(flightsTable.id),
-        )
-        .limit(limit)
-        .offset(offset),
+        limit: limit,
+        offset: offset,
+      }),
       db
         .select({ count: sql<number>`count(*)` })
         .from(flightsTable)
         .leftJoin(routesTable, eq(flightsTable.tripId, routesTable.id))
-        .leftJoin(
-          aircraftsTable,
-          eq(flightsTable.aircraftId, aircraftsTable.id),
-        )
+        .leftJoin(aircraftsTable, eq(flightsTable.aircraftId, aircraftsTable.id))
         .where(whereClause),
     ]);
 
@@ -69,23 +63,23 @@ export const flightRepository = {
   },
 
   async findById(id: number) {
-    const result = await db
-      .select()
-      .from(flightsTable)
-      .leftJoin(routesTable, eq(flightsTable.tripId, routesTable.id))
-      .leftJoin(aircraftsTable, eq(flightsTable.aircraftId, aircraftsTable.id))
-      .where(eq(flightsTable.id, id))
-      .limit(1);
-    return result[0] ?? null;
+    return (
+      (await db.query.flightsTable.findFirst({
+        where: eq(flightsTable.id, id),
+        with: {
+          trip: true,
+          aircraft: true,
+        },
+      })) ?? null
+    );
   },
 
   async findRawById(id: number) {
-    const result = await db
-      .select()
-      .from(flightsTable)
-      .where(eq(flightsTable.id, id))
-      .limit(1);
-    return result[0] ?? null;
+    return (
+      (await db.query.flightsTable.findFirst({
+        where: eq(flightsTable.id, id),
+      })) ?? null
+    );
   },
 
   async search(from: string, to: string, date: string) {
