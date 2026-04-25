@@ -7,7 +7,7 @@ async function createAdmin() {
   logger.info("🚀 Creating default admin user...");
 
   const password = "12345678";
-  const email = "moamal@moamal.space";
+  const email = "slom@afaq.com";
   const hashedPassword = await bcrypt.hash(password, 10);
 
   try {
