@@ -8,7 +8,6 @@ export const ticketRepository = {
     limit: number,
     search?: string,
     sortOrder: "asc" | "desc" = "desc",
-    status?: string,
   ) {
     const offset = (page - 1) * limit;
 
@@ -26,9 +25,6 @@ export const ticketRepository = {
       );
     }
 
-    if (status) {
-      conditions.push(eq(ticketsTable.status, status as any));
-    }
 
     const whereClause =
       conditions.length > 0 ? and(...(conditions as any)) : undefined;
@@ -41,13 +37,13 @@ export const ticketRepository = {
           passengerName: ticketsTable.passengerName,
           seatNumber: ticketsTable.seatNumber,
           price: ticketsTable.price,
-          status: ticketsTable.status,
           flightId: ticketsTable.flightId,
           from: routesTable.from,
           to: routesTable.to,
           departureTime: flightsTable.departureTime,
           arrivalTime: flightsTable.arrivalTime,
           bookingReference: bookingsTable.reference,
+          createdAt: ticketsTable.createdAt,
         })
         .from(ticketsTable)
         .leftJoin(flightsTable, eq(ticketsTable.flightId, flightsTable.id))
@@ -75,7 +71,6 @@ export const ticketRepository = {
         passengerName: row.passengerName,
         seatNumber: row.seatNumber,
         price: row.price,
-        status: row.status,
         flightId: row.flightId,
         booking: {
           reference: row.bookingReference,
@@ -88,6 +83,7 @@ export const ticketRepository = {
             to: row.to,
           },
         },
+        createdAt: row.createdAt,
       })),
       total: Number(countResult[0].count),
     };
@@ -108,12 +104,4 @@ export const ticketRepository = {
     );
   },
 
-  async cancel(id: number) {
-    const result = await db
-      .update(ticketsTable)
-      .set({ status: "cancelled" })
-      .where(eq(ticketsTable.id, id))
-      .returning();
-    return result[0] ?? null;
-  },
 };

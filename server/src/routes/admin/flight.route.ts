@@ -10,6 +10,7 @@ import {
   createFlightSchema,
   updateFlightSchema,
   idParamSchema,
+  type FlightStatus,
 } from "@afaq/shared";
 import Response from "@/lib/response";
 
@@ -24,7 +25,7 @@ adminFlightRouter.get("/", async (c) => {
   const sortOrder = (c.req.query("sortOrder") as "asc" | "desc") || "desc";
   const status = c.req.query("status");
 
-  const data = await flightService.getAll(page, limit, search, sortOrder, status);
+  const data = await flightService.getAll(page, limit, search, sortOrder, status as FlightStatus);
   return Response.success(c, data);
 });
 
