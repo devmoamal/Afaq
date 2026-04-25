@@ -15,7 +15,7 @@ export function PageHeader({ title, subtitle, actions, className }: PageHeaderPr
           {title}
         </h1>
         {subtitle && (
-          <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.3em]">
+          <p className="text-[11px] font-medium text-zinc-400">
             {subtitle}
           </p>
         )}
