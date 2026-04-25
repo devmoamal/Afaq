@@ -1,13 +1,13 @@
-import { db } from "@/db";
 import { adminsTable } from "@/db/schema";
 import bcrypt from "bcryptjs";
 import { logger } from "@/lib/logger";
+import db from "@/db";
 
 async function createAdmin() {
   logger.info("🚀 Creating default admin user...");
 
   const password = "12345678";
-  const email = "slom@afaq.com";
+  const email = "muslim@afaq.com";
   const hashedPassword = await bcrypt.hash(password, 10);
 
   try {
@@ -16,7 +16,7 @@ async function createAdmin() {
       .values({
         email: email,
         password: hashedPassword,
-        name: "Moamal Hussin",
+        name: "Muslim Sabah",
       })
       .onConflictDoNothing()
       .returning();

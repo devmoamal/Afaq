@@ -1,17 +1,20 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 
-export default defineConfig({
-  plugins: [react(), tailwindcss(), tanstackRouter()],
-  resolve: {
-    alias: {
-      "@": "/src",
-      "@assets": "/src/assets",
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), "");
+  return {
+    plugins: [react(), tailwindcss(), tanstackRouter()],
+    resolve: {
+      alias: {
+        "@": "/src",
+        "@assets": "/src/assets",
+      },
     },
-  },
-  server: {
-    port: 5173,
-  },
+    server: {
+      port: parseInt(env.VITE_ADMIN_PORT),
+    },
+  };
 });

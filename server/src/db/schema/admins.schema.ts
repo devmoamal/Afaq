@@ -1,5 +1,5 @@
 import { AdminRole } from "@afaq/shared";
-import { pgTable, serial, varchar } from "drizzle-orm/pg-core";
+import { pgTable, serial, varchar, timestamp } from "drizzle-orm/pg-core";
 
 export const adminsTable = pgTable("admins", {
   id: serial("id").primaryKey(),
@@ -10,4 +10,6 @@ export const adminsTable = pgTable("admins", {
     .$type<AdminRole>()
     .notNull()
     .default("Admin"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

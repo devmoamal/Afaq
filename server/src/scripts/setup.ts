@@ -1,5 +1,5 @@
 import { execSync } from "child_process";
-import postgres from "postgres";
+import { Client } from "pg";
 
 async function setup() {
   const dbUrl = process.env.POSTGRESQL_URL;
@@ -13,14 +13,15 @@ async function setup() {
   
   // connect to default postgres db to create the new one
   url.pathname = '/postgres';
-  const sql = postgres(url.toString());
+  const client = new Client({ connectionString: url.toString() });
+  await client.connect();
   
   try {
-    const dbs = await sql`SELECT datname FROM pg_database WHERE datname = ${dbName}`;
-    if (dbs.length === 0) {
+    const res = await client.query('SELECT datname FROM pg_database WHERE datname = $1', [dbName]);
+    if (res.rows.length === 0) {
       console.log(`🚀 Database "${dbName}" does not exist. Creating...`);
       // cannot use parameters for database name in CREATE DATABASE
-      await sql.unsafe(`CREATE DATABASE "${dbName}"`);
+      await client.query(`CREATE DATABASE "${dbName}"`);
       console.log("✅ Database created.");
     } else {
       console.log(`✅ Database "${dbName}" already exists.`);
@@ -29,7 +30,7 @@ async function setup() {
     console.error("❌ Error creating database:", error);
     process.exit(1);
   } finally {
-    await sql.end();
+    await client.end();
   }
 
   try {

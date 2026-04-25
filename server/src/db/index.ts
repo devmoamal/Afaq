@@ -1,8 +1,13 @@
-import { drizzle } from "drizzle-orm/postgres-js";
 import { env } from "@/config/env.config";
-import postgres from "postgres";
-import * as schema from "@/db/schema";
+import { drizzle } from "drizzle-orm/node-postgres";
+import { Pool } from "pg";
+import * as schema from "./schema";
 
-const client = postgres(env.POSTGRESQL_URL);
+const pool = new Pool({
+  connectionString: env.POSTGRESQL_URL,
+  options: `-c timezone=${env.TZ}`,
+});
 
-export const db = drizzle({ client, schema });
+const db = drizzle(pool, { schema });
+
+export default db;

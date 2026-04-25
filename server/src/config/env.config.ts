@@ -17,6 +17,9 @@ const envSchema = z.object({
 
   // JWT
   JWT_SECRET: z.string().min(1, "JWT_SECRET is required"),
+
+  // Timezone
+  TZ: z.string().default("Asia/Baghdad"),
 });
 
 const parse = envSchema.safeParse(process.env);

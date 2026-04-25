@@ -8,13 +8,12 @@ services:
     networks:
       coolify:
         aliases:
-          - ehmisly-server
+          - afaq-server
       default:
 
     environment:
       - SERVICE_URL_SERVER_7001
       - NODE_ENV=${NODE_ENV:-production}
-      - HOST=${HOST:-0.0.0.0}
       - PORT=${PORT:-7001}
       - POSTGRESQL_URL=${POSTGRESQL_URL}
       - JWT_SECRET=${JWT_SECRET}
@@ -55,14 +54,14 @@ services:
   #       - VITE_API_URL=${VITE_API_URL}
   #       - VITE_BOT_USERNAME=${VITE_BOT_USERNAME}
   #   environment:
-  #     - SERVICE_URL_CLIENT_3112
-  #     - VITE_CLIENT_PORT=${VITE_CLIENT_PORT:-3112}
+  #     - SERVICE_URL_CLIENT_7003
+  #     - VITE_CLIENT_PORT=${VITE_CLIENT_PORT:-7003}
   #   restart: unless-stopped
   #   healthcheck:
   #     test:
   #       [
   #         "CMD-SHELL",
-  #         "wget -qO- http://localhost:3112/ | grep -q 'html' || exit 1",
+  #         "wget -qO- http://localhost:7003/ | grep -q 'html' || exit 1",
   #       ]
   #     interval: 10s
   #     timeout: 5s
