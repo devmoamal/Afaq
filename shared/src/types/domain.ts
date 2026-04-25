@@ -1,7 +1,6 @@
 import { FLIGHT_STATUSES } from "../constants/flights";
 
 export type FlightStatus = (typeof FLIGHT_STATUSES)[keyof typeof FLIGHT_STATUSES];
-export type TicketStatus = "confirmed" | "cancelled";
 
 export type Aircraft = {
   id: number;
@@ -53,7 +52,6 @@ export type Ticket = {
   passengerName: string;
   seatNumber: string | null;
   price: number;
-  status: TicketStatus;
 };
 
 export type TicketWithDetails = Ticket & {

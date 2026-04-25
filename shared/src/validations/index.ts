@@ -37,7 +37,6 @@ export const updateTripSchema = createTripSchema.partial();
 // ─── Flight ──────────────────────────────────────────────────────────────────
 
 export const flightStatusValues = Object.values(FLIGHT_STATUSES);
-export type FlightStatus = (typeof FLIGHT_STATUSES)[keyof typeof FLIGHT_STATUSES];
 
 export const createFlightSchema = z.object({
   tripId: z.number().int().positive(),
@@ -75,13 +74,10 @@ export const createBookingSchema = z.object({
 
 // ─── Ticket ──────────────────────────────────────────────────────────────────
 
-export const ticketStatusValues = ["confirmed", "cancelled", "awaiting"] as const;
-export type TicketStatus = (typeof ticketStatusValues)[number];
 
 export const paginationSchema = z.object({
   page: z.string().optional().default("1").transform(Number),
   limit: z.string().optional().default("20").transform(Number),
   search: z.string().optional(),
   sortOrder: z.enum(["asc", "desc"]).optional().default("desc"),
-  status: z.string().optional(),
 });

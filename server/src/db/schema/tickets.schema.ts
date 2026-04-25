@@ -11,11 +11,6 @@ import { relations } from "drizzle-orm";
 import { bookingsTable } from "./bookings.schema";
 import { flightsTable } from "./flights.schema";
 
-export const ticketStatusEnum = pgEnum("ticket_status", [
-  "confirmed",
-  "cancelled",
-  "awaiting",
-]);
 
 export const ticketsTable = pgTable("tickets", {
   id: serial("id").primaryKey(),
@@ -28,7 +23,6 @@ export const ticketsTable = pgTable("tickets", {
   passengerName: varchar("passenger_name", { length: 255 }).notNull(),
   seatNumber: varchar("seat_number", { length: 20 }),
   price: numeric("price", { precision: 10, scale: 2 }).notNull(),
-  status: ticketStatusEnum("status").notNull().default("confirmed"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
