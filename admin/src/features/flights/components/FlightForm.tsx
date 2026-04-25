@@ -159,7 +159,7 @@ export function FlightForm({
                 ))
               ) : (
                 <div className="px-3 py-3 text-center">
-                  <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">
+                  <p className="text-[11px] text-zinc-400 font-medium">
                     No Results
                   </p>
                 </div>
@@ -206,7 +206,7 @@ export function FlightForm({
                 ))
               ) : (
                 <div className="px-3 py-3 text-center">
-                  <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest">
+                  <p className="text-[11px] text-zinc-400 font-medium">
                     No Results
                   </p>
                 </div>

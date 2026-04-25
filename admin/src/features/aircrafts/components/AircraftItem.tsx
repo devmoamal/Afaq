@@ -41,19 +41,19 @@ export function AircraftItem({ aircraft, onEdit, onDelete, isDeleting }: Aircraf
 
         <div className="space-y-4">
           <div>
-            <p className="text-[10px] font-semibold text-zinc-400 uppercase tracking-widest mb-1 leading-none">Model Specification</p>
+            <p className="text-[10px] font-medium text-zinc-400 mb-1 leading-none">Model</p>
             <h3 className="text-base font-bold text-zinc-900 tracking-tight">{aircraft.model}</h3>
           </div>
 
           <div className="grid grid-cols-2 gap-4 pt-3 border-t border-zinc-100">
             <div className="space-y-0.5">
-              <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+              <p className="text-[10px] font-medium text-zinc-400 flex items-center gap-1.5">
                 <Users size={10} /> Capacity
               </p>
               <p className="text-xs font-bold text-zinc-800">{aircraft.totalSeats} Seats</p>
             </div>
             <div className="space-y-0.5">
-              <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+              <p className="text-[10px] font-medium text-zinc-400 flex items-center gap-1.5">
                 <Hash size={10} /> Registry
               </p>
               <p className="text-xs font-bold text-zinc-500 opacity-60">#{aircraft.id}</p>

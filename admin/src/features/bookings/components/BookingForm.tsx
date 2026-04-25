@@ -142,11 +142,11 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
                         "text-[9px] font-bold px-1 rounded",
                         f.availableSeats === 0 ? "text-red-500" : "text-zinc-400"
                       )}>
-                        {f.availableSeats} LEFT
+                        {f.availableSeats} left
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-[10px] font-medium text-zinc-400 uppercase">
+                      <span className="text-[10px] font-medium text-zinc-400">
                         {new Date(f.departureTime).toLocaleDateString("en-GB", {
                           day: "2-digit",
                           month: "short",
@@ -216,7 +216,7 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
         {/* Passengers */}
         <div className="space-y-2 col-span-1 border-l border-zinc-100 pl-3">
           <div className="flex items-center justify-between mb-1">
-            <Label className="text-[11px] font-semibold text-zinc-500 ml-1 uppercase tracking-wider">Passengers</Label>
+            <Label className="text-[11px] font-medium text-zinc-500">Passengers</Label>
             <Button
               type="button"
               variant="outline"
@@ -268,7 +268,7 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
       {/* Footer / Summary */}
       <div className="pt-4 border-t border-zinc-100 flex items-center justify-between">
         <div className="flex flex-col">
-          <span className="text-[10px] font-medium text-zinc-400 uppercase tracking-wider">Total Price</span>
+          <span className="text-[11px] font-medium text-zinc-400">Total Price</span>
           <span className="text-lg font-bold text-black tracking-tight leading-none">
             {watch("price").toLocaleString()} <span className="text-[10px] text-zinc-400">IQD</span>
           </span>

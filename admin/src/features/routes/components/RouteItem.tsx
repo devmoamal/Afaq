@@ -41,7 +41,7 @@ export function TripItem({ trip, onEdit, onDelete, isDeleting }: TripItemProps) 
           </div>
 
           <div className="space-y-3">
-            <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest leading-none">Vector Path</p>
+            <p className="text-[10px] font-medium text-zinc-400 leading-none">Route</p>
             <div className="flex items-center gap-3">
                 <div className="flex flex-col">
                     <span className="text-base font-bold text-zinc-900 tracking-tight">{trip.from}</span>
@@ -63,7 +63,7 @@ export function TripItem({ trip, onEdit, onDelete, isDeleting }: TripItemProps) 
                 </div>
                 <div className="flex flex-col">
                     <span className="text-[11px] font-bold text-zinc-900 tracking-tight leading-none">{trip.durationMinutes} Minutes</span>
-                    <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest leading-none mt-0.5">Est. Duration</span>
+                    <span className="text-[10px] text-zinc-400 font-medium leading-none mt-0.5">Est. Duration</span>
                 </div>
             </div>
             <span className="font-mono text-[9px] text-zinc-300 font-bold">#{trip.id}</span>

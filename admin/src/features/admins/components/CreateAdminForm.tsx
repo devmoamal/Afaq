@@ -45,7 +45,7 @@ export function CreateAdminForm() {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="space-y-1.5">
-        <Label className="text-[10px] font-bold text-zinc-500 uppercase tracking-tight">
+        <Label className="text-[11px] font-medium text-zinc-500">
           Full name
         </Label>
         <Input
@@ -60,7 +60,7 @@ export function CreateAdminForm() {
         )}
       </div>
       <div className="space-y-1.5">
-        <Label className="text-[10px] font-bold text-zinc-500 uppercase tracking-tight">
+        <Label className="text-[11px] font-medium text-zinc-500">
           Email address
         </Label>
         <Input
@@ -76,7 +76,7 @@ export function CreateAdminForm() {
       </div>
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label className="text-[10px] font-bold text-zinc-500 uppercase tracking-tight">
+          <Label className="text-[11px] font-medium text-zinc-500">
             Password
           </Label>
           <PasswordInput
@@ -86,7 +86,7 @@ export function CreateAdminForm() {
           />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-[10px] font-bold text-zinc-500 uppercase tracking-tight">
+          <Label className="text-[11px] font-medium text-zinc-500">
             Role
           </Label>
           <select
@@ -108,7 +108,7 @@ export function CreateAdminForm() {
       <Button
         type="submit"
         disabled={createMutation.isPending}
-        className="w-full h-9 rounded-md bg-accent-blue text-white hover:bg-primary-dark mt-2 font-bold text-[10px] tracking-widest cursor-pointer"
+        className="w-full h-9 rounded-md bg-accent-blue text-white hover:bg-primary-dark mt-2 font-semibold text-[12px] cursor-pointer"
       >
         {createMutation.isPending ? "Adding..." : "Create admin"}
       </Button>
