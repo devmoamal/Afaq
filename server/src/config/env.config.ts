@@ -16,7 +16,7 @@ const envSchema = z.object({
   POSTGRESQL_URL: z.string().min(1, "POSTGRESQL_URL is required"),
 
   // JWT
-  JWT_SECRET: z.string().min(32, "JWT_SECRET must be at least 32 characters")
+  JWT_SECRET: z.string().min(1, "JWT_SECRET is required"),
 });
 
 const parse = envSchema.safeParse(process.env);
