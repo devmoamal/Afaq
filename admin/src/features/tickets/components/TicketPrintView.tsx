@@ -1,125 +1,162 @@
-import { TicketWithDetails } from "../types";
-import { Plane, Calendar, Clock, User, Hash, MapPin, QrCode } from "lucide-react";
+import { Plane } from "lucide-react";
 import { format } from "date-fns";
+import Barcode from "react-barcode";
 
 interface TicketPrintViewProps {
-  ticket: any; // Using any for simplicity as types might vary slightly
+  ticket: any;
 }
 
 export function TicketPrintView({ ticket }: TicketPrintViewProps) {
   const departureDate = new Date(ticket.flight?.departureTime || new Date());
-  
+  const arrivalDate = ticket.flight?.arrivalTime
+    ? new Date(ticket.flight.arrivalTime)
+    : null;
+  const fromCode =
+    ticket.flight?.trip?.from?.substring(0, 3).toUpperCase() || "NAJ";
+  const toCode =
+    ticket.flight?.trip?.to?.substring(0, 3).toUpperCase() || "BGH";
+
+  const nameLength = (ticket.passengerName || "").length;
+  const nameFontSize =
+    nameLength > 40 ? 11 : nameLength > 28 ? 13 : nameLength > 18 ? 16 : 20;
+
+  // Real data for barcode: TicketID + Booking Reference
+  const barcodeValue = `${ticket.id}-${ticket.booking?.reference || "TKT"}`;
+
   return (
-    <div className="w-full max-w-2xl mx-auto bg-white border-2 border-zinc-200 rounded-2xl overflow-hidden shadow-sm font-sans text-black">
-      {/* Header / Airline Name */}
-      <div className="bg-accent-blue p-6 flex justify-between items-center text-white">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-md">
-            <Plane size={24} className="fill-white" />
+    <div className="w-full max-w-[500px] mx-auto bg-white rounded-2xl overflow-hidden shadow-[0_20px_60px_-15px_rgba(0,0,0,0.15)] font-sans text-black flex flex-col ticket-print-source">
+      {/* Header - Airline Branding Only */}
+      <div className="bg-accent-blue px-6 py-5 flex items-center">
+        <div className="flex items-center gap-2.5">
+          <div className="bg-white rounded-md w-8 h-8 flex items-center justify-center shadow-sm">
+            <Plane size={16} className="text-accent-blue fill-accent-blue" />
           </div>
-          <div>
-            <h2 className="text-xl font-black tracking-tighter uppercase italic leading-none">Afaq Airlines</h2>
-            <p className="text-[10px] font-bold opacity-80 uppercase tracking-widest mt-1">Official Boarding Pass</p>
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-white font-black text-xl italic tracking-tight">
+              Afaq
+            </span>
+            <span className="text-white/70 font-semibold text-xs tracking-wide">
+              Airline
+            </span>
           </div>
-        </div>
-        <div className="text-right">
-          <p className="text-[10px] font-bold opacity-60 uppercase">Ticket ID</p>
-          <p className="text-lg font-mono font-bold leading-none">#{ticket.id}</p>
         </div>
       </div>
 
-      <div className="flex divide-x divide-dashed divide-zinc-200">
-        {/* Main Body */}
-        <div className="flex-[2.5] p-6 space-y-6">
-          <div className="grid grid-cols-2 gap-8">
-            <div className="space-y-1">
-              <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Passenger Name</p>
-              <div className="flex items-center gap-2">
-                <User size={14} className="text-accent-blue" />
-                <span className="text-lg font-bold tracking-tight">{ticket.passengerName}</span>
-              </div>
-            </div>
-            <div className="space-y-1 text-right">
-              <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Flight Number</p>
-              <div className="flex items-center justify-end gap-2">
-                <Hash size={14} className="text-accent-blue" />
-                <span className="text-lg font-bold tracking-tight">FL-{ticket.flightId}</span>
-              </div>
-            </div>
-          </div>
+      {/* Passenger Name - Above Route Cards */}
+      <div className="px-6 pt-5">
+        <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mb-1">
+          Passenger
+        </p>
+        <h1
+          className="font-black text-zinc-900 leading-tight tracking-tight"
+          style={{
+            fontSize: `${nameFontSize}px`,
+            wordBreak: "break-word",
+          }}
+        >
+          {ticket.passengerName}
+        </h1>
+      </div>
 
-          {/* Route Info */}
-          <div className="bg-zinc-50 rounded-xl p-4 flex items-center justify-between relative">
-            <div className="z-10 bg-zinc-50 pr-4">
-              <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">From</p>
-              <p className="text-2xl font-black text-black tracking-tighter">{ticket.flight?.trip?.from || "NAJAF"}</p>
-              <p className="text-[11px] font-medium text-zinc-500 mt-0.5 flex items-center gap-1">
-                <MapPin size={10} /> Al-Najaf Intl
+      {/* Route Section */}
+      <div className="px-6 pt-4 pb-4">
+        <div className="flex gap-3">
+          {/* FROM */}
+          <div className="flex-1 border border-zinc-100 rounded-xl p-4 bg-zinc-50/50">
+            <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mb-2">
+              From
+            </p>
+            <h2 className="text-4xl font-black tracking-tighter text-zinc-900 leading-none">
+              {fromCode}
+            </h2>
+            <p className="text-[11px] font-bold text-zinc-500 uppercase mt-2 tracking-wide">
+              {ticket.flight?.trip?.from}
+            </p>
+            <div className="mt-3 pt-3 border-t border-zinc-100">
+              <p className="text-xs font-black text-zinc-900">
+                {format(departureDate, "hh:mm a")}
               </p>
-            </div>
-
-            <div className="absolute left-1/2 -translate-x-1/2 flex flex-col items-center gap-1">
-              <Plane size={16} className="text-zinc-200" />
-              <div className="w-24 h-px border-t border-dashed border-zinc-200" />
-            </div>
-
-            <div className="z-10 bg-zinc-50 pl-4 text-right">
-              <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">To</p>
-              <p className="text-2xl font-black text-black tracking-tighter">{ticket.flight?.trip?.to || "BAGHDAD"}</p>
-              <p className="text-[11px] font-medium text-zinc-500 mt-0.5 flex items-center justify-end gap-1">
-                <MapPin size={10} /> Arrival Gate
+              <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
+                {format(departureDate, "MMM dd, yyyy")}
               </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 border-t border-zinc-100 pt-6">
-            <div className="space-y-1">
-              <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
-                <Calendar size={10} /> Date
-              </p>
-              <p className="text-sm font-bold">{format(departureDate, "dd MMM yyyy")}</p>
+          {/* Divider */}
+          <div className="flex flex-col items-center justify-center gap-2 py-2">
+            <div className="w-px flex-1 border-l border-dashed border-zinc-200" />
+            <div className="p-2 border border-zinc-100 rounded-full bg-white shadow-sm">
+              <Plane size={12} className="text-accent-blue" />
             </div>
-            <div className="space-y-1">
-              <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1">
-                <Clock size={10} /> Boarding
+            <div className="w-px flex-1 border-l border-dashed border-zinc-200" />
+          </div>
+
+          {/* TO */}
+          <div className="flex-1 border border-zinc-100 rounded-xl p-4 bg-zinc-50/50">
+            <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mb-2">
+              To
+            </p>
+            <h2 className="text-4xl font-black tracking-tighter text-accent-blue leading-none">
+              {toCode}
+            </h2>
+            <p className="text-[11px] font-bold text-zinc-500 uppercase mt-2 tracking-wide">
+              {ticket.flight?.trip?.to}
+            </p>
+            <div className="mt-3 pt-3 border-t border-zinc-100">
+              <p className="text-xs font-black text-zinc-900">
+                {arrivalDate ? format(arrivalDate, "hh:mm a") : "—"}
               </p>
-              <p className="text-sm font-bold">{format(departureDate, "HH:mm")}</p>
-            </div>
-            <div className="space-y-1 text-right">
-              <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Seat</p>
-              <p className="text-sm font-black text-accent-blue">{ticket.seatNumber || "GEN"}</p>
+              <p className="text-[9px] font-medium text-zinc-400 mt-0.5">
+                {arrivalDate ? format(arrivalDate, "MMM dd, yyyy") : "—"}
+              </p>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Stub */}
-        <div className="flex-1 bg-zinc-50/50 p-6 flex flex-col items-center justify-between border-l border-zinc-100">
-          <div className="w-full space-y-4">
-             <div className="text-center">
-                <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest leading-none">Gate</p>
-                <p className="text-xl font-black text-black mt-1">A12</p>
-             </div>
-             <div className="text-center">
-                <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest leading-none">Class</p>
-                <p className="text-sm font-bold text-zinc-600 mt-1 uppercase">Economy</p>
-             </div>
-          </div>
+      {/* Details Chips Row */}
+      <div className="px-6 pb-6">
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { label: "Flight", value: `FL-${ticket.flightId}` },
+            { label: "Booking Code", value: ticket.booking?.reference || "—" },
+          ].map((item) => (
+            <div
+              key={item.label}
+              className="border border-zinc-100 rounded-xl p-3 text-center bg-zinc-50/50"
+            >
+              <p className="text-sm font-black text-zinc-900 leading-none">
+                {item.value}
+              </p>
+              <p className="text-[8px] font-bold text-zinc-400 uppercase tracking-wider mt-1.5">
+                {item.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
 
-          <div className="w-20 h-20 bg-white border border-zinc-200 rounded-xl flex items-center justify-center">
-            <QrCode size={48} className="text-zinc-900" strokeWidth={1.5} />
-          </div>
+      {/* Barcode Section */}
+      <div className="relative px-6 pb-6">
+        {/* Ticket cut-out circles */}
+        <div className="absolute -left-3 top-0 w-6 h-6 bg-white rounded-full border border-zinc-100 shadow-inner" />
+        <div className="absolute -right-3 top-0 w-6 h-6 bg-white rounded-full border border-zinc-100 shadow-inner" />
+        <div className="border-t border-dashed border-zinc-200 mb-5" />
 
-          <p className="text-[8px] font-bold text-zinc-300 uppercase tracking-[0.2em] -rotate-90 mt-4 from-center whitespace-nowrap">
-            BOARDING PASS STUB
+        {/* Barcode */}
+        <div className="flex flex-col items-center justify-center py-2 grayscale opacity-90 hover:opacity-100 transition-opacity">
+          <Barcode 
+            value={barcodeValue}
+            width={1.2}
+            height={40}
+            fontSize={0} // We'll show the number below manually for better style
+            margin={0}
+            background="transparent"
+          />
+          <p className="text-center text-[9px] font-mono font-bold text-zinc-400 tracking-[0.3em] mt-3 uppercase">
+            Ticket No. {String(ticket.id).padStart(9, "0")}
           </p>
         </div>
-      </div>
-
-      {/* Footer / Instructions */}
-      <div className="bg-zinc-100 p-3 text-center border-t border-zinc-200">
-        <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest">
-          Please present this pass and valid ID at the boarding gate 45 minutes prior to departure.
-        </p>
       </div>
     </div>
   );

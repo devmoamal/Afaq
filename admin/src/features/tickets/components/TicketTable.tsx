@@ -1,46 +1,49 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useTickets, useCancelTicket } from "../hooks/useTickets";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { TicketStatus } from "../types";
 import {
   Printer,
-  ChevronLeft,
-  ChevronRight,
   Plane,
   Wallet,
   Ban,
   Trash2,
   Pencil,
+  Filter,
 } from "lucide-react";
 import { useAuthStore } from "@/features/auth/stores/auth.store";
 import { cn } from "@/lib/utils";
-import { toast } from "sonner";
+// import { toast } from "sonner";
 import { Table, Column } from "@/components/Table";
 
 import { useDebounce } from "@/hooks/useDebounce";
 
 import { TicketPrintView } from "./TicketPrintView";
-import {
   Dialog,
   DialogContent,
-  DialogHeader,
-  DialogTitle,
 } from "@/components/ui/dialog";
 
 const STATUS_VARIANTS: Record<TicketStatus, string> = {
   confirmed: "bg-emerald-50 text-emerald-600 border-emerald-100",
-  pending: "bg-amber-50 text-amber-600 border-amber-100",
+  awaiting: "bg-blue-50 text-blue-600 border-blue-100",
   cancelled: "bg-red-50 text-red-600 border-red-100",
 };
 export function TicketTable() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
-  const [printingTicket, setPrintingTicket] = useState<any>(null);
+  const [viewingTicket, setViewingTicket] = useState<any>(null);
+  const [isPrinting, setIsPrinting] = useState(false);
   const debouncedSearch = useDebounce(search, 300);
 
-  const { data: rawData, isLoading, isFetching } = useTickets(page, 10, debouncedSearch, sortOrder);
+  const {
+    data: rawData,
+    isLoading,
+    isFetching,
+  } = useTickets(page, 10, debouncedSearch, sortOrder, statusFilter);
   const cancelMutation = useCancelTicket();
   const adminUser = useAuthStore((state) => state.adminUser);
   const userRole = adminUser?.role || "Booker";
@@ -49,7 +52,17 @@ export function TicketTable() {
   const data = rawData as any;
 
   const handlePrint = (ticket: any) => {
-    setPrintingTicket(ticket);
+    setViewingTicket(ticket);
+  };
+
+  const executePrint = () => {
+    setIsPrinting(true);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        window.print();
+        setIsPrinting(false);
+      }, 100);
+    });
   };
 
   const tickets = data?.data;
@@ -105,8 +118,9 @@ export function TicketTable() {
           <div className="flex items-center gap-1 px-1.5 py-0.5 bg-zinc-50 border border-zinc-200 rounded text-zinc-900">
             <Wallet size={10} className="text-zinc-300" />
             <span className="text-[11px] font-bold tracking-tight">
-              {t.price.toLocaleString()} IQD
+              {Number(t.price).toLocaleString()} IQD
             </span>
+            <span className="text-[9px] font-medium text-zinc-400 ml-0.5">/unit</span>
           </div>
           <Badge
             variant="outline"
@@ -194,30 +208,50 @@ export function TicketTable() {
           order: sortOrder,
           onToggle: () => setSortOrder(sortOrder === "desc" ? "asc" : "desc"),
         }}
+        actions={
+          <div className="relative group">
+            <Filter size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400 group-hover:text-zinc-600 transition-colors pointer-events-none" />
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className="h-9 pl-8 pr-3 bg-white border border-zinc-200 rounded-lg text-[11px] font-bold text-zinc-600 outline-none focus:ring-1 focus:ring-accent-blue focus:border-accent-blue transition-all appearance-none min-w-[120px] cursor-pointer hover:bg-zinc-50"
+            >
+              <option value="">All Statuses</option>
+              <option value="confirmed">Confirmed</option>
+              <option value="awaiting">Awaiting</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        }
       />
 
       <Dialog
-        open={!!printingTicket}
-        onOpenChange={(open) => !open && setPrintingTicket(null)}
+        open={!!viewingTicket}
+        onOpenChange={(open) => !open && setViewingTicket(null)}
       >
-        <DialogContent className="max-w-3xl bg-zinc-50/50 border-zinc-200 p-0 rounded-2xl overflow-hidden shadow-2xl">
-          <DialogHeader className="p-4 bg-white border-b border-zinc-100 flex flex-row items-center justify-between space-y-0">
-            <DialogTitle className="text-sm font-bold text-zinc-900">
-              Ticket Preview
-            </DialogTitle>
+        <DialogContent className="max-w-md bg-white border-none p-0 overflow-hidden shadow-2xl">
+          <div className="p-10 bg-white flex flex-col items-center gap-6 overflow-y-auto max-h-[90vh]">
+            {viewingTicket && <TicketPrintView ticket={viewingTicket} />}
             <Button
-              size="sm"
-              className="h-8 px-4 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[10px] gap-2 rounded-lg active:scale-95 transition-all"
-              onClick={() => window.print()}
+              className="w-full h-12 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-xs gap-2 rounded-xl active:scale-95 transition-all shadow-lg"
+              onClick={executePrint}
             >
-              <Printer size={12} /> Print Ticket
+              <Printer size={16} /> Print This Ticket
             </Button>
-          </DialogHeader>
-          <div className="p-8 bg-zinc-50/50 flex justify-center overflow-y-auto max-h-[70vh]">
-            {printingTicket && <TicketPrintView ticket={printingTicket} />}
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* Print Portal */}
+      {isPrinting && viewingTicket && createPortal(
+        <div id="ticket-print-root">
+          <TicketPrintView ticket={viewingTicket} />
+        </div>,
+        document.body
+      )}
     </>
   );
 }
