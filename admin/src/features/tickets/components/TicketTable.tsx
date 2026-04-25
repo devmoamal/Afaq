@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { useTickets } from "../hooks/useTickets";
-import { Badge } from "@/components/ui/badge";
-
-import { Printer, Plane, Wallet, Trash2, Pencil } from "lucide-react";
+import { Printer, Plane, Wallet, Pencil } from "lucide-react";
 import { useAuthStore } from "@/features/auth/stores/auth.store";
-import { cn } from "@/lib/utils";
 import { Table, Column } from "@/components/Table";
 import { useDebounce } from "@/hooks/useDebounce";
 import { TicketPrintDialog } from "@/components/TicketPrintDialog";
@@ -22,7 +19,6 @@ export function TicketTable() {
     isLoading,
     isFetching,
   } = useTickets(page, 10, debouncedSearch, sortOrder);
-  const cancelMutation = { isPending: false, variables: null }; // Placeholder to avoid breaking logic if still referenced
 
   const adminUser = useAuthStore((state) => state.adminUser);
   const userRole = adminUser?.role || "Booker";
@@ -45,7 +41,7 @@ export function TicketTable() {
     {
       header: "Seat",
       accessor: (t) => (
-        <span className="font-bold text-[11px] text-black tracking-tight">
+        <span className="font-bold text-[11px] text-zinc-900 tracking-tight">
           {t.seatNumber ? `Seat ${t.seatNumber}` : "Pending"}
         </span>
       ),
@@ -53,7 +49,7 @@ export function TicketTable() {
     {
       header: "Passenger",
       accessor: (t) => (
-        <span className="font-bold text-[13px] text-black tracking-tight">
+        <span className="font-bold text-[13px] text-zinc-900 tracking-tight">
           {t.passengerName}
         </span>
       ),
@@ -92,7 +88,7 @@ export function TicketTable() {
     {
       header: "Created At",
       accessor: (t) => (
-        <span className="text-[11px] font-bold text-black tracking-tight">
+        <span className="text-[11px] font-bold text-zinc-900 tracking-tight">
           {t.createdAt
             ? new Date(t.createdAt).toLocaleDateString("en-GB", {
                 day: "2-digit",
@@ -109,14 +105,14 @@ export function TicketTable() {
       accessor: (t) => (
         <div className="flex items-center justify-end gap-1">
           <button
-            className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-accent-blue hover:bg-blue-50 rounded transition-colors"
+            className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-accent-blue hover:bg-blue-50 rounded transition-colors cursor-pointer"
             onClick={() => setViewingTicket(t)}
           >
             <Printer size={13} />
           </button>
 
           {canManage && (
-            <button className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded transition-colors">
+            <button className="h-7 w-7 flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 rounded transition-colors cursor-pointer">
               <Pencil size={12} />
             </button>
           )}
