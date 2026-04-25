@@ -35,7 +35,7 @@ export function LoginForm() {
       const response = await authService.login(data);
       const { token, admin } = response as unknown as LoginResult;
       login(token, admin);
-      navigate({ to: "/dashboard" });
+      navigate({ to: admin.role === "Booker" ? "/flights" : "/dashboard" });
     } catch (error) {
       console.error("Login failed", error);
     }
@@ -45,14 +45,14 @@ export function LoginForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
       <div className="space-y-4">
         <div className="space-y-1.5">
-          <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-            Email Address
+          <Label className="text-[11px] font-medium text-zinc-500">
+            Email
           </Label>
           <Input
             type="email"
             placeholder="admin@afaq.com"
             {...register("email")}
-            className="bg-white border-zinc-200 h-10 rounded-lg text-xs placeholder:text-zinc-300 shadow-none focus:ring-1 focus:ring-accent-blue"
+            className="bg-white border-zinc-200 h-10 rounded-lg text-[12px] placeholder:text-zinc-300 shadow-none"
           />
           {errors.email && (
             <p className="text-[10px] text-red-500 font-medium mt-1 ml-1">
@@ -62,13 +62,13 @@ export function LoginForm() {
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
+          <Label className="text-[11px] font-medium text-zinc-500">
             Password
           </Label>
           <PasswordInput
             placeholder="••••••••"
             {...register("password")}
-            className="bg-white border-zinc-200 h-10 rounded-lg text-xs placeholder:text-zinc-300 shadow-none focus:ring-1 focus:ring-accent-blue"
+            className="bg-white border-zinc-200 h-10 rounded-lg text-[12px] placeholder:text-zinc-300 shadow-none"
           />
           {errors.password && (
             <p className="text-[10px] text-red-500 font-medium mt-1 ml-1">
@@ -81,7 +81,7 @@ export function LoginForm() {
       <Button
         type="submit"
         disabled={isSubmitting}
-        className="w-full h-10 bg-accent-blue text-white hover:bg-accent-blue/90 rounded-lg font-bold text-[11px] transition-all mt-2 active:scale-[0.98]"
+        className="w-full h-10 bg-accent-blue text-white hover:bg-accent-blue/90 rounded-lg font-semibold text-[12px] transition-all mt-2 active:scale-[0.98]"
       >
         {isSubmitting ? "Authenticating..." : "Login to Dashboard"}
       </Button>

@@ -1,4 +1,4 @@
-import { createFileRoute, redirect, Outlet } from "@tanstack/react-router";
+import { createFileRoute, redirect, Outlet, useNavigate } from "@tanstack/react-router";
 import { useAuthStore } from "@/features/auth/stores/auth.store";
 import { AppSidebar } from "@/components/AppSidebar";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
@@ -24,6 +24,12 @@ export const Route = createFileRoute("/_auth")({
 
 function AuthLayout() {
   const { adminUser, logout } = useAuthStore();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    navigate({ to: "/login" });
+  };
 
   return (
     <TooltipProvider>
@@ -42,7 +48,7 @@ function AuthLayout() {
                         <button className="flex items-center gap-3 p-1.5 rounded-xl hover:bg-zinc-50 transition-all outline-none group border border-transparent hover:border-zinc-100 cursor-pointer">
                             <div className="flex flex-col items-end mr-1">
                                 <span className="text-[11px] font-bold text-zinc-900 leading-none">{adminUser?.name}</span>
-                                <span className="text-[9px] font-semibold text-zinc-400 mt-1 leading-none px-1.5 py-0.5 bg-zinc-50 rounded border border-zinc-100 uppercase tracking-tighter">Admin</span>
+                                <span className="text-[10px] font-medium text-zinc-400 mt-1 leading-none px-1.5 py-0.5 bg-zinc-50 rounded border border-zinc-100 capitalize">{adminUser?.role ?? "Admin"}</span>
                             </div>
                             <Avatar className="h-8 w-8 border border-zinc-200 group-hover:border-accent-blue/30 transition-colors">
                             <AvatarFallback className="bg-accent-blue text-white font-bold text-[10px] uppercase">
@@ -53,8 +59,8 @@ function AuthLayout() {
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-40 mt-1.5 p-1 bg-white border-zinc-200 rounded-lg shadow-none animate-in fade-in slide-in-from-top-1">
                         <DropdownMenuItem 
-                            onClick={logout}
-                            className="flex items-center justify-between px-2.5 py-2 rounded-md text-[10px] font-bold text-red-500 hover:bg-red-50 hover:text-red-600 cursor-pointer transition-colors outline-none uppercase tracking-widest"
+                            onClick={handleLogout}
+                            className="flex items-center justify-between px-2.5 py-2 rounded-md text-[11px] font-semibold text-red-500 hover:bg-red-50 hover:text-red-600 cursor-pointer transition-colors outline-none"
                         >
                             Sign Out
                             <LogOut size={11} />
