@@ -4,7 +4,7 @@ import { z } from "zod";
 import { Trip as Route, CreateTripPayload as CreateRoutePayload } from "../types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { NAJAF_ROUTES } from "@afaq/shared";
 import { ChevronDown } from "lucide-react";
 import {
@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const schema = z.object({
-
   from: z.string().min(1, "Origin is required"),
   to: z.string().min(1, "Destination is required"),
   durationMinutes: z.coerce
@@ -40,7 +39,6 @@ export function RouteForm({ initialValues, onSubmit, loading }: RouteFormProps) 
     resolver: zodResolver(schema),
     defaultValues: initialValues
       ? {
-
           from: initialValues.from,
           to: initialValues.to,
           durationMinutes: initialValues.durationMinutes,
@@ -49,7 +47,6 @@ export function RouteForm({ initialValues, onSubmit, loading }: RouteFormProps) 
   });
 
   const handleQuickSelect = (route: (typeof NAJAF_ROUTES)[0]) => {
-
     setValue("from", route.from);
     setValue("to", route.to);
     setValue("durationMinutes", route.duration);
@@ -58,10 +55,7 @@ export function RouteForm({ initialValues, onSubmit, loading }: RouteFormProps) 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {!initialValues && (
-        <div className="space-y-1.5 pb-2 border-b border-zinc-100">
-          <Label className="text-[11px] font-semibold text-zinc-500 ml-1 tracking-wider">
-            Quick Select
-          </Label>
+        <FormField label="Quick Select" className="pb-2 border-b border-zinc-100">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -89,61 +83,26 @@ export function RouteForm({ initialValues, onSubmit, loading }: RouteFormProps) 
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-        </div>
+        </FormField>
       )}
 
-
-
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1.5">
-          <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-            From
-          </Label>
-          <Input
-            placeholder="e.g. Najaf"
-            {...register("from")}
-            className="bg-white border-zinc-200 h-9 rounded-md text-xs placeholder:text-zinc-300"
-          />
-          {errors.from && (
-            <p className="text-[10px] text-red-500 font-medium ml-1">
-              {errors.from.message}
-            </p>
-          )}
-        </div>
+        <FormField label="From" error={errors.from?.message}>
+          <Input placeholder="e.g. Najaf" {...register("from")} />
+        </FormField>
 
-        <div className="space-y-1.5">
-          <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-            To
-          </Label>
-          <Input
-            placeholder="e.g. Baghdad"
-            {...register("to")}
-            className="bg-white border-zinc-200 h-9 rounded-md text-xs placeholder:text-zinc-300"
-          />
-          {errors.to && (
-            <p className="text-[10px] text-red-500 font-medium ml-1">
-              {errors.to.message}
-            </p>
-          )}
-        </div>
+        <FormField label="To" error={errors.to?.message}>
+          <Input placeholder="e.g. Baghdad" {...register("to")} />
+        </FormField>
       </div>
 
-      <div className="space-y-1.5">
-        <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-          Time (Minutes)
-        </Label>
+      <FormField label="Time (Minutes)" error={errors.durationMinutes?.message}>
         <Input
           type="number"
           placeholder="e.g. 480"
           {...register("durationMinutes")}
-          className="bg-white border-zinc-200 h-9 rounded-md text-xs placeholder:text-zinc-300"
         />
-        {errors.durationMinutes && (
-          <p className="text-[10px] text-red-500 font-medium ml-1">
-            {errors.durationMinutes.message}
-          </p>
-        )}
-      </div>
+      </FormField>
 
       <Button
         type="submit"

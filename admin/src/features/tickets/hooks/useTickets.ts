@@ -1,6 +1,5 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { ticketService } from "../services/ticket.service";
-import { toast } from "sonner";
 
 export const useTickets = (page = 1, limit = 10, search = "", sortOrder = "desc") => {
   return useQuery({
@@ -8,4 +7,3 @@ export const useTickets = (page = 1, limit = 10, search = "", sortOrder = "desc"
     queryFn: () => ticketService.getAll(page, limit, search, sortOrder),
   });
 };
-

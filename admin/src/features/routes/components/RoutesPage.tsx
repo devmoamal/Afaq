@@ -13,6 +13,8 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { useAuthStore } from "@/features/auth/stores/auth.store";
+import { PageContainer } from "@/components/PageContainer";
+import { PageHeader } from "@/components/PageHeader";
 
 export function RoutesPage() {
   const adminUser = useAuthStore((state) => state.adminUser);
@@ -42,16 +44,8 @@ export function RoutesPage() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in px-4 py-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-0.5">
-          <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
-            Routes
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2"></div>
-      </div>
+    <PageContainer>
+      <PageHeader title="Routes" />
 
       <RouteTable
         onEdit={setEditingRoute}
@@ -66,7 +60,7 @@ export function RoutesPage() {
                   <Plus size={14} /> Create Route
                 </Button>
               </DialogTrigger>
-              <DialogContent className="sm:max-w-sm bg-white border-zinc-200 p-0 rounded-xl overflow-hidden shadow-2xl">
+              <DialogContent className="sm:max-w-sm bg-white border-zinc-200 p-0 rounded-xl overflow-hidden">
                 <DialogHeader className="p-4 border-b border-zinc-100">
                   <DialogTitle className="text-sm font-bold text-zinc-900">
                     Create New Route
@@ -88,7 +82,7 @@ export function RoutesPage() {
         open={!!editingRoute}
         onOpenChange={(open) => !open && setEditingRoute(null)}
       >
-        <DialogContent className="sm:max-w-sm bg-white border-zinc-200 p-0 rounded-xl overflow-hidden shadow-2xl">
+        <DialogContent className="sm:max-w-sm bg-white border-zinc-200 p-0 rounded-xl overflow-hidden">
           <DialogHeader className="p-4 border-b border-zinc-100">
             <DialogTitle className="text-sm font-bold text-zinc-900">
               Modify Vector Route
@@ -105,6 +99,6 @@ export function RoutesPage() {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageContainer>
   );
 }
