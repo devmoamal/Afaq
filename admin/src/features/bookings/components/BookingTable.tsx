@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useBookings, useBookingTickets, useCreateBooking } from "../hooks/useBookings";
+import { useBookings, useCreateBooking } from "../hooks/useBookings";
 import { Hash, Phone, Mail, Printer, Plus } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";

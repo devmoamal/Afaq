@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTickets } from "../hooks/useTickets";
-import { Printer, Plane, Wallet, Pencil } from "lucide-react";
+import { Printer, Plane, Pencil } from "lucide-react";
 import { useAuthStore } from "@/features/auth/stores/auth.store";
 import { Table, Column } from "@/components/Table";
 import { useDebounce } from "@/hooks/useDebounce";
