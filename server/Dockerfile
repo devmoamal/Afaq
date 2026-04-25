@@ -1,3 +1,4 @@
+# ---------- Base ----------
 FROM oven/bun:latest
 
 WORKDIR /app
@@ -5,26 +6,24 @@ WORKDIR /app
 # Install curl for healthcheck
 RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 
-# Copy root config and lockfile
-COPY package.json bun.lockb* ./
-
-# Copy all package.json files to satisfy Bun workspaces
-COPY admin/package.json ./admin/
-COPY client/package.json ./client/
+# Copy only required workspace manifests
+COPY package.json bun.lock bun.lockb ./
 COPY server/package.json ./server/
 COPY shared/package.json ./shared/
 
-# Install dependencies
-ENV NODE_ENV=development
-RUN bun install
+# Install ONLY server dependencies
+ENV NODE_ENV=production
+RUN bun install --filter=server --frozen-lockfile
 
-# Copy source code (shared and target workspace)
+# Copy source code
 COPY shared ./shared
 COPY server ./server
 
-# Expose server port
-EXPOSE 3000
-
-# Run the server
+# Set working directory
 WORKDIR /app/server
+
+# Expose port (match your env, not hardcoded 3000)
+EXPOSE 7001
+
+# Run server
 CMD ["sh", "-c", "bun run setup && bun run src/index.ts"]
