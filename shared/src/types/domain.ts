@@ -11,7 +11,7 @@ export type Aircraft = {
 
 export type Route = {
   id: number;
-  flightNumber: string;
+
   from: string;
   to: string;
   durationMinutes: number;
@@ -28,10 +28,9 @@ export type Flight = {
   status: FlightStatus;
 };
 
-export type FlightWithDetails = {
-  flights: Flight;
-  routes: Route;
-  aircrafts: Aircraft;
+export type FlightWithDetails = Flight & {
+  trip: Route;
+  aircraft: Aircraft;
 };
 
 export type Booking = {
@@ -59,7 +58,7 @@ export type Ticket = {
 
 export type TicketWithDetails = Ticket & {
   booking: Booking;
-  flight: Flight & { route: Route };
+  flight: Flight & { trip: Route };
 };
 
 export type PaginatedResponse<T> = {
