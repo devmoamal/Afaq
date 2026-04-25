@@ -1,5 +1,5 @@
 # ---------- Base ----------
-FROM oven/bun:latest
+FROM oven/bun:latest AS build
 
 WORKDIR /app
 

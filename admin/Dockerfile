@@ -1,5 +1,5 @@
 # ---------- Build stage ----------
-FROM oven/bun:latest
+FROM oven/bun:latest AS build
 
 WORKDIR /app
 
@@ -24,7 +24,7 @@ RUN bun run build
 
 
 # ---------- Production stage ----------
-FROM oven/bun:1.0.30
+FROM oven/bun:latest
 
 WORKDIR /app
 
