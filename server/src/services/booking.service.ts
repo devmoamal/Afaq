@@ -41,7 +41,6 @@ export const bookingService = {
         passengerName: ticketsTable.passengerName,
         seatNumber: ticketsTable.seatNumber,
         price: ticketsTable.price,
-        status: ticketsTable.status,
         departureTime: flightsTable.departureTime,
         arrivalTime: flightsTable.arrivalTime,
         from: routesTable.from,
@@ -61,7 +60,6 @@ export const bookingService = {
       passengerName: row.passengerName,
       seatNumber: row.seatNumber,
       price: row.price,
-      status: row.status,
       booking: { reference: row.bookingReference },
       flight: {
         departureTime: row.departureTime,
@@ -71,7 +69,7 @@ export const bookingService = {
     }));
   },
 
-  async create(input: CreateBooking) {
+  async book(input: CreateBooking) {
     return db.transaction(async (tx) => {
       // 1. Check available seats and get flight info
       const flight = await tx
@@ -102,7 +100,6 @@ export const bookingService = {
         .where(
           and(
             eq(ticketsTable.flightId, input.flightId),
-            not(eq(ticketsTable.status, "cancelled"))
           )
         );
       
@@ -142,7 +139,6 @@ export const bookingService = {
         passengerName: p.passengerName,
         seatNumber: assignedSeats[index],
         price: String(unitPrice),
-        status: "confirmed" as const,
       }));
       const createdTickets = await tx.insert(ticketsTable).values(ticketRows).returning();
 

@@ -1,7 +1,11 @@
 import { flightRepository } from "@/repositories/flight.repository";
 import { ensureExists } from "@/utils/assertions";
 import { paginateResponse } from "@/utils";
-import type { createFlightSchema, updateFlightSchema } from "@afaq/shared";
+import {
+  createFlightSchema,
+  updateFlightSchema,
+  type FlightStatus,
+} from "@afaq/shared";
 import type { z } from "zod";
 
 type CreateFlight = z.infer<typeof createFlightSchema>;
@@ -13,7 +17,7 @@ export const flightService = {
     limit: number,
     search?: string,
     sortOrder: "asc" | "desc" = "desc",
-    status?: string,
+    status?: FlightStatus,
   ) {
     const { data, total } = await flightRepository.findAll(
       page,
