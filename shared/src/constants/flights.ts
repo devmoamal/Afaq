@@ -6,3 +6,5 @@ export const FLIGHT_STATUSES = {
   DELAYED: "delayed",
   CANCELLED: "cancelled",
 } as const;
+
+export const SEAT_LETTERS = ["A", "B", "C", "D", "E", "F"] as const;

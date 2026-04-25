@@ -110,6 +110,36 @@ export function FlightTable({ onEdit, actions }: FlightTableProps) {
       },
     },
     {
+      header: "Capacity",
+      accessor: (flight: FlightWithDetails) => {
+        const total = flight.aircraft.totalSeats;
+        const available = flight.availableSeats;
+        const percent = Math.round((available / total) * 100);
+        
+        return (
+          <div className="flex flex-col gap-1.5 w-24">
+            <div className="flex items-center justify-between text-[10px] font-bold tracking-tight">
+              <span className={cn(
+                available === 0 ? "text-red-600" : available < 10 ? "text-amber-600" : "text-zinc-900"
+              )}>
+                {available} / {total}
+              </span>
+              <span className="text-zinc-400 font-medium">{percent}%</span>
+            </div>
+            <div className="h-1 w-full bg-zinc-100 rounded-full overflow-hidden border border-zinc-200/50">
+              <div 
+                className={cn(
+                  "h-full transition-all duration-500",
+                  available === 0 ? "bg-red-500" : available < 10 ? "bg-amber-500" : "bg-accent-blue"
+                )}
+                style={{ width: `${percent}%` }}
+              />
+            </div>
+          </div>
+        );
+      },
+    },
+    {
       header: "Price",
       accessor: (flight: FlightWithDetails) => (
         <span className="text-[11px] font-bold text-zinc-900 tracking-tight">

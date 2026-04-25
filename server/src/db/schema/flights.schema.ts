@@ -33,6 +33,7 @@ export const flightsTable = pgTable("flights", {
   price: numeric("price", { precision: 10, scale: 2 }).notNull(),
   availableSeats: integer("available_seats").notNull(),
   status: flightStatusEnum("status").notNull().default("scheduled"),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const flightsRelations = relations(flightsTable, ({ one, many }) => ({
