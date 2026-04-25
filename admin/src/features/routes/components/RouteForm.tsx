@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const schema = z.object({
-  flightNumber: z.string().min(1, "Flight number is required"),
+
   from: z.string().min(1, "Origin is required"),
   to: z.string().min(1, "Destination is required"),
   durationMinutes: z.coerce
@@ -40,7 +40,7 @@ export function RouteForm({ initialValues, onSubmit, loading }: RouteFormProps) 
     resolver: zodResolver(schema),
     defaultValues: initialValues
       ? {
-          flightNumber: initialValues.flightNumber,
+
           from: initialValues.from,
           to: initialValues.to,
           durationMinutes: initialValues.durationMinutes,
@@ -49,7 +49,7 @@ export function RouteForm({ initialValues, onSubmit, loading }: RouteFormProps) 
   });
 
   const handleQuickSelect = (route: (typeof NAJAF_ROUTES)[0]) => {
-    setValue("flightNumber", route.flightNumber);
+
     setValue("from", route.from);
     setValue("to", route.to);
     setValue("durationMinutes", route.duration);
@@ -83,7 +83,7 @@ export function RouteForm({ initialValues, onSubmit, loading }: RouteFormProps) 
                     {route.from} → {route.to}
                   </span>
                   <span className="text-[10px] text-zinc-400 font-medium">
-                    {route.flightNumber} • {route.duration} Minutes
+                    {route.duration} Minutes
                   </span>
                 </DropdownMenuItem>
               ))}
@@ -92,21 +92,7 @@ export function RouteForm({ initialValues, onSubmit, loading }: RouteFormProps) 
         </div>
       )}
 
-      <div className="space-y-1.5 pt-2">
-        <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-          Flight Number
-        </Label>
-        <Input
-          placeholder="e.g. AF-101"
-          {...register("flightNumber")}
-          className="bg-white border-zinc-200 h-9 rounded-md text-xs placeholder:text-zinc-300"
-        />
-        {errors.flightNumber && (
-          <p className="text-[10px] text-red-500 font-medium ml-1">
-            {errors.flightNumber.message}
-          </p>
-        )}
-      </div>
+
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">

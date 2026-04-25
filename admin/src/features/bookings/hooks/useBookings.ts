@@ -9,6 +9,14 @@ export const useBookings = (page = 1, limit = 10, search = "", sortOrder = "desc
   });
 };
 
+export const useBookingTickets = (bookingId: number | null) => {
+  return useQuery({
+    queryKey: ["booking-tickets", bookingId],
+    queryFn: () => bookingService.getTickets(bookingId!),
+    enabled: !!bookingId,
+  });
+};
+
 export const useCreateBooking = () => {
   const queryClient = useQueryClient();
   return useMutation({

@@ -1,6 +1,6 @@
 export type Route = {
   id: number;
-  flightNumber: string;
+
   from: string;
   to: string;
   durationMinutes: number;
@@ -9,7 +9,7 @@ export type Route = {
 };
 
 export type CreateRoutePayload = {
-  flightNumber: string;
+
   from: string;
   to: string;
   durationMinutes: number;

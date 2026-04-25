@@ -17,7 +17,7 @@ export function FlightItem({
   onDelete,
   isDeleting,
 }: FlightItemProps) {
-  const departureDate = new Date(flight.flights.departureTime);
+  const departureDate = new Date(flight.departureTime);
 
   return (
     <Card className="bg-white border-zinc-200 shadow-sm transition-all duration-200 hover:border-zinc-300 group animate-fade-in overflow-hidden rounded-xl">
@@ -39,7 +39,7 @@ export function FlightItem({
                   Active
                 </Badge>
                 <span className="text-[10px] font-bold text-zinc-400 tracking-wider">
-                  FL-{flight.flights.id}
+                  FL-{flight.id}
                 </span>
               </div>
             </div>
@@ -58,7 +58,7 @@ export function FlightItem({
                 className="w-7 h-7 rounded-md text-zinc-400 hover:text-red-600 hover:bg-red-50 transition-all"
                 onClick={() => {
                   if (confirm("Abort this dispatch instance?"))
-                    onDelete(flight.flights.id);
+                    onDelete(flight.id);
                 }}
                 disabled={isDeleting}
               >
@@ -71,7 +71,7 @@ export function FlightItem({
             <div className="flex items-center justify-between">
               <div className="flex flex-col">
                 <span className="text-lg font-bold text-zinc-900 tracking-tight leading-none">
-                  {flight.trips.from}
+                  {flight.trip.from}
                 </span>
                 <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mt-1">
                   Departure
@@ -84,7 +84,7 @@ export function FlightItem({
               </div>
               <div className="flex flex-col text-right">
                 <span className="text-lg font-bold text-zinc-900 tracking-tight leading-none">
-                  {flight.trips.to}
+                  {flight.trip.to}
                 </span>
                 <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mt-1">
                   Arrival
@@ -125,7 +125,7 @@ export function FlightItem({
           <div className="flex items-center gap-4">
             <div className="flex flex-col">
               <span className="text-zinc-900 font-bold tracking-tight leading-none">
-                {flight.aircrafts.model}
+                {flight.aircraft.model}
               </span>
               <span className="text-[8px] text-zinc-400 font-bold uppercase tracking-widest leading-none mt-1">
                 Asset Reference
@@ -135,7 +135,7 @@ export function FlightItem({
           <div className="flex items-center gap-4 text-right">
             <div className="flex flex-col">
               <span className="text-zinc-900 font-bold tracking-tight leading-none">
-                ${flight.flights.price.toLocaleString()}
+                ${flight.price.toLocaleString()}
               </span>
               <span className="text-[8px] text-zinc-400 font-bold uppercase tracking-widest leading-none mt-1">
                 Price

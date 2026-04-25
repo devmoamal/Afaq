@@ -42,7 +42,7 @@ export function FlightsPage() {
   const handleUpdate = (data: CreateFlightPayload) => {
     if (editingFlight) {
       updateMutation.mutate(
-        { id: editingFlight.flights.id, data },
+        { id: editingFlight.id, data },
         {
           onSuccess: () => setEditingFlight(null),
         },
@@ -103,7 +103,7 @@ export function FlightsPage() {
               Modify Dispatch Vector
             </DialogTitle>
             <DialogDescription className="text-[11px] text-zinc-400 font-medium mt-0.5">
-              Update parameters for flight FL-{editingFlight?.flights.id}.
+              Update parameters for flight FL-{editingFlight?.id}.
             </DialogDescription>
           </DialogHeader>
           <div className="p-4">

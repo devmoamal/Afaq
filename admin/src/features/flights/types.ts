@@ -16,10 +16,9 @@ export type Flight = {
   updatedAt: string;
 };
 
-export type FlightWithDetails = {
-  flights: Flight;
-  routes: Route;
-  aircrafts: Aircraft;
+export type FlightWithDetails = Flight & {
+  trip: Route;
+  aircraft: Aircraft;
 };
 
 export type CreateFlightPayload = {

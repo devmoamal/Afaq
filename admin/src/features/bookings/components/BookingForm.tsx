@@ -54,17 +54,17 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
   // Calculate total price
   useEffect(() => {
     if (selectedFlightId && flights) {
-      const flight = flights.find((f: any) => f.flights.id === Number(selectedFlightId));
+      const flight = flights.find((f: any) => f.id === Number(selectedFlightId));
       if (flight) {
-        const totalPrice = Number(flight.flights.price) * passengers.length;
+        const totalPrice = Number(flight.price) * passengers.length;
         setValue("price", totalPrice);
       }
     }
   }, [selectedFlightId, passengers.length, flights, setValue]);
 
   const handleSelectFlight = (f: any) => {
-    setValue("flightId", f.flights.id);
-    setSelectedFlightDisplay(`${f.trips.from} → ${f.trips.to} (FL-${f.flights.id})`);
+    setValue("flightId", f.id);
+    setSelectedFlightDisplay(`${f.trip.from} → ${f.trip.to} (FL-${f.id})`);
     setFlightSearch("");
     setIsFlightDropdownOpen(false);
   };
@@ -96,7 +96,7 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
               {flights?.length > 0 ? (
                 flights.map((f: any) => (
                   <button
-                    key={f.flights.id}
+                    key={f.id}
                     type="button"
                     onClick={() => handleSelectFlight(f)}
                     className="w-full px-3 py-2.5 flex flex-col items-start hover:bg-zinc-50 transition-colors border-b border-zinc-50 last:border-0"
@@ -104,19 +104,19 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
                     <div className="flex items-center gap-2">
                       <Plane size={12} className="text-zinc-400" />
                       <span className="text-[12px] font-bold text-zinc-900">
-                        {f.trips.from} → {f.trips.to}
+                        {f.trip.from} → {f.trip.to}
                       </span>
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
                       <span className="text-[10px] font-medium text-zinc-400 uppercase">
-                        {new Date(f.flights.departureTime).toLocaleDateString("en-GB", {
+                        {new Date(f.departureTime).toLocaleDateString("en-GB", {
                           day: "2-digit",
                           month: "short",
                         })}
                       </span>
                       <span className="text-zinc-200 text-[10px]">|</span>
                       <span className="text-[10px] font-bold text-accent-blue">
-                        {Number(f.flights.price).toLocaleString()} IQD
+                        {Number(f.price).toLocaleString()} IQD
                       </span>
                     </div>
                   </button>

@@ -59,32 +59,32 @@ export function FlightForm({
     resolver: zodResolver(schema),
     defaultValues: initialValues
       ? {
-          tripId: initialValues.flights.tripId,
-          aircraftId: initialValues.flights.aircraftId,
-          departureTime: new Date(initialValues.flights.departureTime)
+          tripId: initialValues.tripId,
+          aircraftId: initialValues.aircraftId,
+          departureTime: new Date(initialValues.departureTime)
             .toISOString()
             .slice(0, 16),
-          arrivalTime: new Date(initialValues.flights.arrivalTime)
+          arrivalTime: new Date(initialValues.arrivalTime)
             .toISOString()
             .slice(0, 16),
-          price: Number(initialValues.flights.price),
-          availableSeats: initialValues.flights.availableSeats,
-          status: initialValues.flights.status,
+          price: Number(initialValues.price),
+          availableSeats: initialValues.availableSeats,
+          status: initialValues.status,
         }
       : {
           status: "scheduled" as FlightStatus,
           availableSeats: 0,
         },
   });
-
+ 
   // For initial value of aircraft search input
   useEffect(() => {
-    if (initialValues?.aircrafts?.model && !aircraftSearch) {
-      setAircraftSearch(initialValues.aircrafts.model);
+    if (initialValues?.aircraft?.model && !aircraftSearch) {
+      setAircraftSearch(initialValues.aircraft.model);
     }
-    if (initialValues?.trips && !routeSearch) {
+    if (initialValues?.trip && !routeSearch) {
       setRouteSearch(
-        `${initialValues.trips.from} → ${initialValues.trips.to}`,
+        `${initialValues.trip.from} → ${initialValues.trip.to}`,
       );
     }
   }, [initialValues]);
@@ -158,7 +158,7 @@ export function FlightForm({
                       {t.from} → {t.to}
                     </p>
                     <p className="text-[9px] text-zinc-400 font-medium">
-                      #{t.id} • {t.flightNumber}
+                      #{t.id}
                     </p>
                   </button>
                 ))
