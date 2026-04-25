@@ -21,7 +21,7 @@ export const analyticsRepository = {
         DATE(created_at) as date,
         COUNT(*)::int as count
       FROM ${bookingsTable}
-      WHERE created_at >= NOW() - INTERVAL '14 days'
+      WHERE created_at >= NOW() - INTERVAL '${sql.raw(days.toString())} days'
       GROUP BY DATE(created_at)
       ORDER BY date ASC
     `);
@@ -31,7 +31,7 @@ export const analyticsRepository = {
         DATE(created_at) as date,
         SUM(CAST(total_price AS NUMERIC))::float as revenue
       FROM ${bookingsTable}
-      WHERE created_at >= NOW() - INTERVAL '14 days'
+      WHERE created_at >= NOW() - INTERVAL '${sql.raw(days.toString())} days'
       GROUP BY DATE(created_at)
       ORDER BY date ASC
     `);
@@ -41,7 +41,7 @@ export const analyticsRepository = {
         DATE(created_at) as date,
         COUNT(*)::int as count
       FROM ${ticketsTable}
-      WHERE created_at >= NOW() - INTERVAL '14 days'
+      WHERE created_at >= NOW() - INTERVAL '${sql.raw(days.toString())} days'
       GROUP BY DATE(created_at)
       ORDER BY date ASC
     `);
