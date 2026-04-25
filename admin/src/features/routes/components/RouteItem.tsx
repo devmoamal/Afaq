@@ -12,7 +12,7 @@ interface TripItemProps {
 
 export function TripItem({ trip, onEdit, onDelete, isDeleting }: TripItemProps) {
   return (
-    <Card className="bg-white border-zinc-200 shadow-sm transition-all duration-200 hover:border-zinc-300 group animate-fade-in overflow-hidden rounded-xl">
+    <Card className="bg-white border-zinc-200 transition-all duration-200 hover:border-zinc-300 group animate-fade-in rounded-xl">
       <CardContent className="p-0">
         <div className="p-4 space-y-4">
           <div className="flex justify-between items-start">

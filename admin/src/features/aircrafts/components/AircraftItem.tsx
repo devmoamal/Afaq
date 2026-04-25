@@ -12,7 +12,7 @@ interface AircraftItemProps {
 
 export function AircraftItem({ aircraft, onEdit, onDelete, isDeleting }: AircraftItemProps) {
   return (
-    <Card className="bg-white border-zinc-200 shadow-sm transition-all duration-200 hover:border-zinc-300 group animate-fade-in rounded-xl">
+    <Card className="bg-white border-zinc-200 transition-all duration-200 hover:border-zinc-300 group animate-fade-in rounded-xl">
       <CardContent className="p-4">
         <div className="flex justify-between items-start mb-4">
           <div className="p-2 bg-zinc-50 border border-zinc-100 rounded-md group-hover:bg-zinc-100 transition-colors">

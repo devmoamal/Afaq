@@ -277,7 +277,7 @@ export function BookingForm({ onSubmit, loading }: BookingFormProps) {
         <Button
           type="submit"
           disabled={loading || !!errors.passengers}
-          className="h-9 px-6 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[11px] rounded-lg active:scale-95 transition-all shadow-md shadow-blue-100 disabled:bg-zinc-200 disabled:shadow-none"
+          className="h-9 px-6 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[11px] rounded-lg active:scale-95 transition-all disabled:bg-zinc-200"
         >
           {loading ? "Processing..." : "Confirm Booking"}
         </Button>
