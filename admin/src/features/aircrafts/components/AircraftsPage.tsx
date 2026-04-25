@@ -15,6 +15,8 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { PageContainer } from "@/components/PageContainer";
+import { PageHeader } from "@/components/PageHeader";
 
 export function AircraftsPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
@@ -41,16 +43,8 @@ export function AircraftsPage() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-in px-4 py-8">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-0.5">
-          <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
-            Aircrafts
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2"></div>
-      </div>
+    <PageContainer>
+      <PageHeader title="Aircrafts" />
 
       <AircraftTable
         onEdit={setEditingAircraft}
@@ -64,7 +58,7 @@ export function AircraftsPage() {
                 <Plus size={14} /> Add Aircraft
               </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-sm bg-white border-zinc-200 p-0 overflow-hidden rounded-xl shadow-2xl">
+            <DialogContent className="sm:max-w-sm bg-white border-zinc-200 p-0 overflow-hidden rounded-xl">
               <DialogHeader className="p-4 border-b border-zinc-100">
                 <DialogTitle className="text-sm font-bold text-zinc-900">
                   Add Aircraft
@@ -85,7 +79,7 @@ export function AircraftsPage() {
         open={!!editingAircraft}
         onOpenChange={(open) => !open && setEditingAircraft(null)}
       >
-        <DialogContent className="sm:max-w-sm bg-white border-zinc-200 p-0 overflow-hidden rounded-xl shadow-2xl">
+        <DialogContent className="sm:max-w-sm bg-white border-zinc-200 p-0 overflow-hidden rounded-xl">
           <DialogHeader className="p-4 border-b border-zinc-100">
             <DialogTitle className="text-sm font-bold text-zinc-900">
               Modify Aircraft Parameters
@@ -102,6 +96,6 @@ export function AircraftsPage() {
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+    </PageContainer>
   );
 }

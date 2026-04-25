@@ -12,6 +12,8 @@ import { UpdatePasswordForm } from "./UpdatePasswordForm";
 import { DeleteAdminConfirm } from "./DeleteAdminConfirm";
 import { Table, Column } from "@/components/Table";
 import { useDebounce } from "@/hooks/useDebounce";
+import { PageContainer } from "@/components/PageContainer";
+import { PageHeader } from "@/components/PageHeader";
 
 export function AdminsPage() {
   const [page, setPage] = useState(1);
@@ -39,7 +41,7 @@ export function AdminsPage() {
           <Ban size={20} />
         </div>
         <div className="text-center space-y-1">
-          <h3 className="text-sm font-bold text-black">Access Denied</h3>
+          <h3 className="text-sm font-bold text-zinc-900">Access Denied</h3>
           <p className="text-[11px] text-zinc-400 font-medium max-w-[200px]">
             You do not have permission to access admin management.
           </p>
@@ -70,7 +72,7 @@ export function AdminsPage() {
             </AvatarFallback>
           </Avatar>
           <div className="flex flex-col">
-            <span className="font-bold text-[12px] text-black tracking-tight leading-none">
+            <span className="font-bold text-[12px] text-zinc-900 tracking-tight leading-none">
               {admin.name}
             </span>
             <span className="text-[10px] text-zinc-400 font-medium lowercase leading-none mt-1">
@@ -110,7 +112,7 @@ export function AdminsPage() {
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 w-8 p-0 text-zinc-300 hover:text-black hover:bg-zinc-100 rounded-lg transition-all"
+            className="h-8 w-8 p-0 text-zinc-300 hover:text-zinc-900 hover:bg-zinc-100 rounded-lg transition-all"
             onClick={() =>
               openModal(<EditAdminForm admin={admin} />, {
                 title: "Modify administrator",
@@ -150,16 +152,8 @@ export function AdminsPage() {
   }
 
   return (
-    <div className="space-y-6 animate-fade-in px-4 py-8">
-      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div className="space-y-0.5">
-          <h1 className="text-2xl font-bold text-zinc-900 tracking-tight">
-            Admins
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2"></div>
-      </header>
+    <PageContainer>
+      <PageHeader title="Admins" />
 
       <Table
         columns={columns}
@@ -198,6 +192,6 @@ export function AdminsPage() {
           )
         }
       />
-    </div>
+    </PageContainer>
   );
 }

@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
 import { ShieldAlert, Cog } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { PageContainer } from "@/components/PageContainer";
+import { PageHeader } from "@/components/PageHeader";
 
 export function SettingsPage() {
   const { data: rawSettings, isLoading } = useSettings();
@@ -18,20 +20,16 @@ export function SettingsPage() {
     );
 
   return (
-    <div className="space-y-6 animate-fade-in max-w-2xl px-6 py-8">
-      <header className="space-y-0.5">
-        <h1 className="text-2xl font-bold text-black tracking-tight leading-none uppercase">
-          Settings
-        </h1>
-        <p className="text-xs text-zinc-500 font-bold uppercase tracking-tight mt-1">
-          System Control & Preferences
-        </p>
-      </header>
+    <PageContainer className="max-w-2xl">
+      <PageHeader 
+        title="Settings" 
+        subtitle="System Control & Preferences"
+      />
 
       <div className="space-y-4">
         <Card className="bg-white border-zinc-200 overflow-hidden rounded-xl border shadow-none">
           <CardHeader className="p-4 border-b border-zinc-100">
-            <CardTitle className="text-[11px] font-bold text-black uppercase tracking-widest">
+            <CardTitle className="text-[11px] font-bold text-zinc-900 uppercase tracking-widest">
               Airport Controls
             </CardTitle>
           </CardHeader>
@@ -73,7 +71,7 @@ export function SettingsPage() {
                   <p
                     className={cn(
                       "text-[11px] font-bold transition-colors uppercase tracking-tight",
-                      settings?.isAirportClosed ? "text-red-700" : "text-black",
+                      settings?.isAirportClosed ? "text-red-700" : "text-zinc-900",
                     )}
                   >
                     Close Airport
@@ -121,7 +119,7 @@ export function SettingsPage() {
                       "text-[11px] font-bold transition-colors uppercase tracking-tight",
                       settings?.isSystemInMaintenance
                         ? "text-amber-700"
-                        : "text-black",
+                        : "text-zinc-900",
                     )}
                   >
                     Maintenance Mode
@@ -142,6 +140,6 @@ export function SettingsPage() {
           </div>
         </div>
       </div>
-    </div>
+    </PageContainer>
   );
 }
