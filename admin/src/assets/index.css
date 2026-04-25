@@ -173,3 +173,16 @@
     --primary-foreground: oklch(0.985 0 0);
     --border: oklch(0.922 0 0);
 }
+
+@media print {
+  body > *:not(#ticket-print-root) {
+    display: none !important;
+  }
+  #ticket-print-root {
+    display: flex !important;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 24px;
+    background: white;
+  }
+}

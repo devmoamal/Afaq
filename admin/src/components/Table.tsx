@@ -129,7 +129,7 @@ export function Table<T>({
       <div
         className={cn(
           "bg-white border border-zinc-100 rounded-xl overflow-hidden shadow transition-all relative",
-          showFetching && "opacity-60 pointer-events-none",
+          showFetching && "opacity-60",
         )}
       >
         {/* Fetching Indicator Line */}
