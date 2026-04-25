@@ -4,7 +4,7 @@ FROM oven/bun:latest AS build
 WORKDIR /app
 
 # Copy only what's needed for admin workspace
-COPY package.json bun.lock bun.lockb ./
+COPY package.json bun.lock ./
 COPY admin/package.json ./admin/
 COPY shared/package.json ./shared/
 

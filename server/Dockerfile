@@ -7,7 +7,7 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 
 # Copy only required workspace manifests
-COPY package.json bun.lock bun.lockb ./
+COPY package.json bun.lock ./
 COPY server/package.json ./server/
 COPY shared/package.json ./shared/
 
