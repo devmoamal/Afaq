@@ -8,6 +8,8 @@ RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
 
 # Copy only required workspace manifests
 COPY package.json bun.lock ./
+COPY admin/package.json ./admin/
+COPY client/package.json ./client/
 COPY server/package.json ./server/
 COPY shared/package.json ./shared/
 

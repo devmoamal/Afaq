@@ -6,6 +6,8 @@ WORKDIR /app
 # Copy only what's needed for admin workspace
 COPY package.json bun.lock ./
 COPY admin/package.json ./admin/
+COPY client/package.json ./client/
+COPY server/package.json ./server/
 COPY shared/package.json ./shared/
 
 # Install ONLY admin dependencies
