@@ -14,7 +14,7 @@ COPY server/package.json ./server/
 COPY shared/package.json ./shared/
 
 # Install ONLY server dependencies
-ENV NODE_ENV=production
+ENV NODE_ENV=development
 RUN bun install --filter=server --frozen-lockfile
 
 # Copy source code

@@ -10,8 +10,8 @@ COPY client/package.json ./client/
 COPY server/package.json ./server/
 COPY shared/package.json ./shared/
 
-# Install ONLY admin dependencies
-RUN bun install --filter=admin
+# Install dependencies (ensure devDependencies like Vite are included)
+RUN NODE_ENV=development
 
 # Copy source
 COPY shared ./shared
@@ -42,4 +42,4 @@ ENV VITE_ADMIN_PORT=$VITE_ADMIN_PORT
 EXPOSE $VITE_ADMIN_PORT
 
 # Serve static files
-CMD ["sh", "-c", "bunx serve -s dist -l $VITE_ADMIN_PORT"]
+CMD ["sh", "-c", "bun x serve -s dist -l $VITE_ADMIN_PORT"]
