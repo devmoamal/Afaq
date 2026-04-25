@@ -3,13 +3,13 @@ import { analyticsRepository } from "@/repositories/analytics.repository";
 export const analyticsService = {
   async getDashboardStats() {
     const stats = await analyticsRepository.getBaseStats();
-    const trendsRaw = await analyticsRepository.getDailyTrends(14);
+    const trendsRaw = await analyticsRepository.getDailyTrends(30);
     
-    const currentPeriod = await analyticsRepository.getPeriodStats(7, 0);
-    const previousPeriod = await analyticsRepository.getPeriodStats(7, 7);
+    const currentPeriod = await analyticsRepository.getPeriodStats(1, 0);
+    const previousPeriod = await analyticsRepository.getPeriodStats(1, 1);
 
     // Helper to fill in missing days with 0
-    const fillMissingDays = (data: any[], key: string, days: number = 14) => {
+    const fillMissingDays = (data: any[], key: string, days: number = 30) => {
       const result = [];
       for (let i = days - 1; i >= 0; i--) {
         const date = new Date();
@@ -25,9 +25,9 @@ export const analyticsService = {
     };
 
     const trends = {
-      bookings: fillMissingDays(trendsRaw.dailyBookings, "count"),
-      revenue: fillMissingDays(trendsRaw.dailyRevenue, "revenue"),
-      tickets: fillMissingDays(trendsRaw.dailyTickets, "count"),
+      bookings: fillMissingDays(trendsRaw.dailyBookings, "count", 30),
+      revenue: fillMissingDays(trendsRaw.dailyRevenue, "revenue", 30),
+      tickets: fillMissingDays(trendsRaw.dailyTickets, "count", 30),
     };
 
     const calculatePercentage = (cur: number, pre: number) => {
