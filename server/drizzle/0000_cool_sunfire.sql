@@ -5,20 +5,26 @@ CREATE TABLE "admins" (
 	"email" varchar(255) NOT NULL,
 	"password" varchar(255) NOT NULL,
 	"role" varchar(50) DEFAULT 'Admin' NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "admins_email_unique" UNIQUE("email")
 );
 --> statement-breakpoint
 CREATE TABLE "aircrafts" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"model" varchar(255) NOT NULL,
-	"total_seats" integer NOT NULL
+	"total_seats" integer NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "routes" (
 	"id" serial PRIMARY KEY NOT NULL,
 	"from" varchar(100) NOT NULL,
 	"to" varchar(100) NOT NULL,
-	"duration_minutes" integer NOT NULL
+	"duration_minutes" integer NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "flights" (
