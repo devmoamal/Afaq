@@ -1,5 +1,5 @@
 {
-  "id": "233d5cfa-56e0-4315-9bf2-fd9116d50588",
+  "id": "2ee2127b-3502-43f4-91fb-eb06010928bc",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -87,8 +87,8 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.trips": {
-      "name": "trips",
+    "public.routes": {
+      "name": "routes",
       "schema": "",
       "columns": {
         "id": {
@@ -97,20 +97,14 @@
           "primaryKey": true,
           "notNull": true
         },
-        "flight_number": {
-          "name": "flight_number",
-          "type": "varchar(50)",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "origin": {
-          "name": "origin",
+        "from": {
+          "name": "from",
           "type": "varchar(100)",
           "primaryKey": false,
           "notNull": true
         },
-        "destination": {
-          "name": "destination",
+        "to": {
+          "name": "to",
           "type": "varchar(100)",
           "primaryKey": false,
           "notNull": true
@@ -125,15 +119,7 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "trips_flight_number_unique": {
-          "name": "trips_flight_number_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "flight_number"
-          ]
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -195,10 +181,10 @@
       },
       "indexes": {},
       "foreignKeys": {
-        "flights_trip_id_trips_id_fk": {
-          "name": "flights_trip_id_trips_id_fk",
+        "flights_trip_id_routes_id_fk": {
+          "name": "flights_trip_id_routes_id_fk",
           "tableFrom": "flights",
-          "tableTo": "trips",
+          "tableTo": "routes",
           "columnsFrom": [
             "trip_id"
           ],
@@ -423,6 +409,9 @@
       "schema": "public",
       "values": [
         "scheduled",
+        "flying",
+        "awaiting_arrival",
+        "arrived",
         "delayed",
         "cancelled"
       ]

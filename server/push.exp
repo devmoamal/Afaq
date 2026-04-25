@@ -7,6 +7,4 @@ expect "Is from column in routes table created or renamed from another column?"
 send "\033\[B\r"
 expect "Is to column in routes table created or renamed from another column?"
 send "\033\[B\r"
-expect "Do you want to truncate routes table?"
-send "\r"
 expect eof

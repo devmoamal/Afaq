@@ -13,6 +13,7 @@ import { flightsTable } from "./flights.schema";
 export const ticketStatusEnum = pgEnum("ticket_status", [
   "confirmed",
   "cancelled",
+  "awaiting",
 ]);
 
 export const ticketsTable = pgTable("tickets", {

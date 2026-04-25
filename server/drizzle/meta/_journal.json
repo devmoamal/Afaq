@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1776978612972,
-      "tag": "0000_black_jamie_braddock",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1777037282196,
-      "tag": "0001_married_ares",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1777037449917,
-      "tag": "0002_exotic_cerise",
+      "when": 1777045527664,
+      "tag": "0000_colorful_quasar",
       "breakpoints": true
     }
   ]

@@ -1,4 +1,4 @@
-CREATE TYPE "public"."flight_status" AS ENUM('scheduled', 'delayed', 'cancelled');--> statement-breakpoint
+CREATE TYPE "public"."flight_status" AS ENUM('scheduled', 'flying', 'awaiting_arrival', 'arrived', 'delayed', 'cancelled');--> statement-breakpoint
 CREATE TYPE "public"."ticket_status" AS ENUM('confirmed', 'cancelled');--> statement-breakpoint
 CREATE TABLE "admins" (
 	"id" serial PRIMARY KEY NOT NULL,
@@ -15,13 +15,11 @@ CREATE TABLE "aircrafts" (
 	"total_seats" integer NOT NULL
 );
 --> statement-breakpoint
-CREATE TABLE "trips" (
+CREATE TABLE "routes" (
 	"id" serial PRIMARY KEY NOT NULL,
-	"flight_number" varchar(50) NOT NULL,
-	"origin" varchar(100) NOT NULL,
-	"destination" varchar(100) NOT NULL,
-	"duration_minutes" integer NOT NULL,
-	CONSTRAINT "trips_flight_number_unique" UNIQUE("flight_number")
+	"from" varchar(100) NOT NULL,
+	"to" varchar(100) NOT NULL,
+	"duration_minutes" integer NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "flights" (
@@ -63,7 +61,7 @@ CREATE TABLE "settings" (
 	"last_updated" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
-ALTER TABLE "flights" ADD CONSTRAINT "flights_trip_id_trips_id_fk" FOREIGN KEY ("trip_id") REFERENCES "public"."trips"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "flights" ADD CONSTRAINT "flights_trip_id_routes_id_fk" FOREIGN KEY ("trip_id") REFERENCES "public"."routes"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "flights" ADD CONSTRAINT "flights_aircraft_id_aircrafts_id_fk" FOREIGN KEY ("aircraft_id") REFERENCES "public"."aircrafts"("id") ON DELETE restrict ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tickets" ADD CONSTRAINT "tickets_booking_id_bookings_id_fk" FOREIGN KEY ("booking_id") REFERENCES "public"."bookings"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "tickets" ADD CONSTRAINT "tickets_flight_id_flights_id_fk" FOREIGN KEY ("flight_id") REFERENCES "public"."flights"("id") ON DELETE restrict ON UPDATE no action;
