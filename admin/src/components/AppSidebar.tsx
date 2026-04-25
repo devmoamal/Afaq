@@ -57,15 +57,10 @@ export function AppSidebar() {
       collapsible="none"
       className="border-r border-zinc-200 bg-zinc-50/50 backdrop-blur-sm"
     >
-      <SidebarHeader className="h-14 px-4 flex flex-row items-center border-b border-zinc-100">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-accent-blue flex items-center justify-center text-white font-bold text-xs italic">
-            A
-          </div>
-          <span className="font-bold text-sm tracking-tight text-black leading-none">
-            Afaq Admin
-          </span>
-        </div>
+      <SidebarHeader className="h-16 px-6 flex flex-row items-center border-b border-zinc-100/50">
+        <Link to="/dashboard" className="flex items-center gap-3 active:scale-95 transition-transform">
+          <img src="/images/afaq_blue_logo.png" alt="Afaq Logo" className="h-6 w-auto" />
+        </Link>
       </SidebarHeader>
 
       <SidebarContent className="px-2 py-4 flex flex-col justify-between">
