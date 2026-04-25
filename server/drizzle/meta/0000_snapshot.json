@@ -1,5 +1,5 @@
 {
-  "id": "2ee2127b-3502-43f4-91fb-eb06010928bc",
+  "id": "9b2a223e-d1a8-4b3f-bce4-e8f3c8260385",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -177,6 +177,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'scheduled'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
         }
       },
       "indexes": {},
@@ -248,6 +255,13 @@
           "primaryKey": false,
           "notNull": true
         },
+        "total_price": {
+          "name": "total_price",
+          "type": "numeric(10, 2)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'0'"
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -312,13 +326,12 @@
           "primaryKey": false,
           "notNull": true
         },
-        "status": {
-          "name": "status",
-          "type": "ticket_status",
-          "typeSchema": "public",
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
-          "default": "'confirmed'"
+          "default": "now()"
         }
       },
       "indexes": {},
@@ -413,14 +426,6 @@
         "awaiting_arrival",
         "arrived",
         "delayed",
-        "cancelled"
-      ]
-    },
-    "public.ticket_status": {
-      "name": "ticket_status",
-      "schema": "public",
-      "values": [
-        "confirmed",
         "cancelled"
       ]
     }
