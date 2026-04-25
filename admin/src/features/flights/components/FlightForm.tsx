@@ -7,7 +7,7 @@ import { useRoutes } from "../../routes/hooks/useRoutes";
 import { useAircrafts } from "../../aircrafts/hooks/useAircrafts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { FormField } from "@/components/ui/form-field";
 import { useDebounce } from "@/hooks/useDebounce";
 import { FLIGHT_STATUSES } from "@afaq/shared";
 
@@ -77,7 +77,6 @@ export function FlightForm({
         },
   });
  
-  // For initial value of aircraft search input
   useEffect(() => {
     if (initialValues?.aircraft?.model && !aircraftSearch) {
       setAircraftSearch(initialValues.aircraft.model);
@@ -103,7 +102,6 @@ export function FlightForm({
   }, [selectedAircraftId, aircrafts, setValue, initialValues]);
 
   const onFormSubmit = (data: CreateFlightPayload) => {
-    // Ensure dates are valid ISO strings
     const formattedData = {
       ...data,
       departureTime: new Date(data.departureTime).toISOString(),
@@ -126,10 +124,7 @@ export function FlightForm({
 
   return (
     <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
-      <div className="space-y-1.5 relative">
-        <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-          Route
-        </Label>
+      <FormField label="Route" error={errors.tripId?.message}>
         <div className="relative">
           <Input
             value={routeSearch}
@@ -140,7 +135,7 @@ export function FlightForm({
             onFocus={() => setIsRouteDropdownOpen(true)}
             onBlur={() => setTimeout(() => setIsRouteDropdownOpen(false), 200)}
             placeholder="Search route (e.g. Najaf...)"
-            className="bg-white border-zinc-200 h-9 rounded-md text-xs pr-8"
+            className="pr-8"
           />
           <input type="hidden" {...register("tripId")} />
 
@@ -172,17 +167,9 @@ export function FlightForm({
             </div>
           )}
         </div>
-        {errors.tripId && (
-          <p className="text-[10px] text-red-500 font-medium ml-1">
-            {errors.tripId.message}
-          </p>
-        )}
-      </div>
+      </FormField>
 
-      <div className="space-y-1.5 relative">
-        <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-          Aircraft
-        </Label>
+      <FormField label="Aircraft" error={errors.aircraftId?.message}>
         <div className="relative">
           <Input
             value={aircraftSearch}
@@ -195,7 +182,7 @@ export function FlightForm({
               setTimeout(() => setIsAircraftDropdownOpen(false), 200)
             }
             placeholder="Search aircraft..."
-            className="bg-white border-zinc-200 h-9 rounded-md text-xs pr-8"
+            className="pr-8"
           />
           <input type="hidden" {...register("aircraftId")} />
 
@@ -227,89 +214,31 @@ export function FlightForm({
             </div>
           )}
         </div>
-        {errors.aircraftId && (
-          <p className="text-[10px] text-red-500 font-medium ml-1">
-            {errors.aircraftId.message}
-          </p>
-        )}
+      </FormField>
+
+      <div className="grid grid-cols-2 gap-3">
+        <FormField label="Leaves At" error={errors.departureTime?.message}>
+          <Input type="datetime-local" {...register("departureTime")} />
+        </FormField>
+        <FormField label="Arrival At" error={errors.arrivalTime?.message}>
+          <Input type="datetime-local" {...register("arrivalTime")} />
+        </FormField>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1.5">
-          <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-            Leaves At
-          </Label>
-          <Input
-            type="datetime-local"
-            {...register("departureTime")}
-            className="bg-white border-zinc-200 h-9 rounded-md text-xs"
-          />
-          {errors.departureTime && (
-            <p className="text-[10px] text-red-500 font-medium ml-1">
-              {errors.departureTime.message}
-            </p>
-          )}
-        </div>
-        <div className="space-y-1.5">
-          <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-            Arrival At
-          </Label>
-          <Input
-            type="datetime-local"
-            {...register("arrivalTime")}
-            className="bg-white border-zinc-200 h-9 rounded-md text-xs"
-          />
-          {errors.arrivalTime && (
-            <p className="text-[10px] text-red-500 font-medium ml-1">
-              {errors.arrivalTime.message}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3">
-        <div className="space-y-1.5">
-          <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-            Price (IQD)
-          </Label>
-          <Input
-            type="number"
-            placeholder="e.g. 440000"
-            {...register("price")}
-            className="bg-white border-zinc-200 h-9 rounded-md text-xs"
-          />
-          {errors.price && (
-            <p className="text-[10px] text-red-500 font-medium ml-1">
-              {errors.price.message}
-            </p>
-          )}
-        </div>
-        <div className="space-y-1.5">
-          <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-            Seats Allocation
-          </Label>
-          <Input
-            type="number"
-            placeholder="e.g. 180"
-            {...register("availableSeats")}
-            className="bg-white border-zinc-200 h-9 rounded-md text-xs"
-          />
-          {errors.availableSeats && (
-            <p className="text-[10px] text-red-500 font-medium ml-1">
-              {errors.availableSeats.message}
-            </p>
-          )}
-        </div>
+        <FormField label="Price (IQD)" error={errors.price?.message}>
+          <Input type="number" placeholder="e.g. 440000" {...register("price")} />
+        </FormField>
+        <FormField label="Seats Allocation" error={errors.availableSeats?.message}>
+          <Input type="number" placeholder="e.g. 180" {...register("availableSeats")} />
+        </FormField>
       </div>
 
       {initialValues && (
-        <div className="space-y-1.5">
-          <Label className="text-[11px] font-semibold text-zinc-500 ml-1">
-            Flights Status
-          </Label>
+        <FormField label="Flight Status" error={errors.status?.message}>
           <select
             {...register("status")}
-            className="w-full bg-white border border-zinc-200 h-9 rounded-md text-xs px-2 text-zinc-900 font-medium shadow-xs focus:ring-1 focus:ring-accent-blue focus:border-accent-blue outline-none transition-all"
+            className="h-9 w-full min-w-0 rounded-lg border border-zinc-200 bg-white px-3 py-1 text-sm transition-all outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue/20"
           >
             <option value={FLIGHT_STATUSES.SCHEDULED}>Scheduled</option>
             <option value={FLIGHT_STATUSES.FLYING}>Flying</option>
@@ -318,12 +247,7 @@ export function FlightForm({
             <option value={FLIGHT_STATUSES.DELAYED}>Delayed</option>
             <option value={FLIGHT_STATUSES.CANCELLED}>Cancelled</option>
           </select>
-          {errors.status && (
-            <p className="text-[10px] text-red-500 font-medium ml-1">
-              {errors.status.message}
-            </p>
-          )}
-        </div>
+        </FormField>
       )}
 
       <Button
