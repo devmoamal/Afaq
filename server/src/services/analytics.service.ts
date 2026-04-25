@@ -1,29 +1,50 @@
-import { db } from "@/db";
-import { bookingsTable, ticketsTable, flightsTable, aircraftsTable, adminsTable } from "@/db/schema";
-import { sql } from "drizzle-orm";
+import { analyticsRepository } from "@/repositories/analytics.repository";
 
 export const analyticsService = {
   async getDashboardStats() {
-    const result = await db.execute(sql`
-      SELECT 
-        (SELECT COUNT(*) FROM ${adminsTable})::int as "totalUsers",
-        (SELECT COUNT(*) FROM ${bookingsTable})::int as "totalBookings",
-        (SELECT COUNT(*) FROM ${flightsTable})::int as "totalFlights",
-        (SELECT COALESCE(SUM(price), 0) FROM ${ticketsTable} WHERE status = 'confirmed')::int as "totalRevenue",
-        (SELECT COUNT(*) FROM ${aircraftsTable})::int as "totalAircrafts"
-    `);
-    const stats = result[0];
+    const stats = await analyticsRepository.getBaseStats();
+    const trendsRaw = await analyticsRepository.getDailyTrends(14);
+    
+    const currentPeriod = await analyticsRepository.getPeriodStats(7, 0);
+    const previousPeriod = await analyticsRepository.getPeriodStats(7, 7);
 
-    // Mock trend data for charts as requested in the implementation plan
+    // Helper to fill in missing days with 0
+    const fillMissingDays = (data: any[], key: string, days: number = 14) => {
+      const result = [];
+      for (let i = days - 1; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(date.getDate() - i);
+        const dateStr = date.toISOString().split("T")[0];
+        const entry = data.find((d) => {
+          const entryDate = d.date instanceof Date ? d.date.toISOString().split("T")[0] : d.date;
+          return entryDate === dateStr;
+        });
+        result.push(entry ? Number(entry[key]) : 0);
+      }
+      return result;
+    };
+
     const trends = {
-      users: [12, 19, 3, 5, 2, 3, 7, 10, 15, 8, 12, 20],
-      bookings: [30, 45, 28, 60, 33, 40, 50, 70, 40, 55, 65, 80],
-      revenue: [1200, 1900, 800, 5000, 2000, 3000, 7000, 10000, 15000, 8000, 12000, 20000],
+      bookings: fillMissingDays(trendsRaw.dailyBookings, "count"),
+      revenue: fillMissingDays(trendsRaw.dailyRevenue, "revenue"),
+      tickets: fillMissingDays(trendsRaw.dailyTickets, "count"),
+    };
+
+    const calculatePercentage = (cur: number, pre: number) => {
+      if (pre === 0) return cur > 0 ? 100 : 0;
+      return Math.round(((cur - pre) / pre) * 100);
+    };
+
+    const percentages = {
+      bookings: calculatePercentage(currentPeriod.bookings, previousPeriod.bookings),
+      revenue: calculatePercentage(currentPeriod.revenue, previousPeriod.revenue),
+      flights: calculatePercentage(currentPeriod.flights, previousPeriod.flights),
     };
 
     return {
       ...stats,
       trends,
+      percentages,
     };
   },
 };
