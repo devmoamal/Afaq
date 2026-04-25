@@ -1,7 +1,7 @@
 import { createFileRoute, redirect, Outlet } from "@tanstack/react-router";
 import { useAuthStore } from "@/features/auth/stores/auth.store";
 import { AppSidebar } from "@/components/AppSidebar";
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
+import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 
@@ -32,7 +32,8 @@ function AuthLayout() {
           <AppSidebar />
           
           <SidebarInset className="flex flex-col min-w-0 bg-zinc-50/50">
-            <header className="h-14 flex items-center px-6 shrink-0 z-30 sticky top-0 bg-white border-b border-zinc-100">
+            <header className="h-14 flex items-center px-4 shrink-0 z-30 sticky top-0 bg-white border-b border-zinc-100">
+              <SidebarTrigger className="md:hidden mr-2" />
               <div className="flex-1 min-w-0" />
               
               <div className="flex items-center gap-4">

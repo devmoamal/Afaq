@@ -54,13 +54,19 @@ export function AppSidebar() {
 
   return (
     <Sidebar
-      collapsible="none"
       className="border-r border-zinc-200 bg-zinc-50/50 backdrop-blur-sm"
     >
       <SidebarHeader className="h-16 px-6 flex flex-row items-center border-b border-zinc-100/50">
-        <Link to="/dashboard" className="flex items-center gap-3 active:scale-95 transition-transform">
-          <img src="/images/afaq_blue_logo.png" alt="Afaq Logo" className="h-6 w-auto" />
-        </Link>
+        <div className="flex items-center gap-3">
+          <img
+            src="/images/afaq_blue_logo.png"
+            alt="Afaq Logo"
+            className="h-6 w-auto"
+          />
+          <span className="text-[10px] font-bold text-black uppercase tracking-[0.2em] leading-none">
+            Admin Panel
+          </span>
+        </div>
       </SidebarHeader>
 
       <SidebarContent className="px-2 py-4 flex flex-col justify-between">
