@@ -111,12 +111,12 @@ export function Table<T>({
                 {sort.order === "asc" ? (
                   <>
                     <ChevronUp size={14} className="text-accent-blue" />
-                    <span>Oldest First</span>
+                    <span>Oldest</span>
                   </>
                 ) : (
                   <>
                     <ChevronDown size={14} className="text-accent-blue" />
-                    <span>Newest First</span>
+                    <span>Newest</span>
                   </>
                 )}
               </button>
@@ -128,7 +128,7 @@ export function Table<T>({
 
       <div
         className={cn(
-          "bg-white border border-zinc-100 rounded-xl overflow-hidden shadow transition-all relative",
+          "bg-white border border-border rounded-xl overflow-hidden transition-all relative",
           showFetching && "opacity-60",
         )}
       >
@@ -140,7 +140,7 @@ export function Table<T>({
         )}
 
         <ShadcnTable>
-          <TableHeader className="bg-zinc-50/50">
+          <TableHeader className="bg-white border-b border-zinc-100">
             <TableRow className="hover:bg-transparent border-b border-zinc-100 h-10">
               {columns.map((column: Column<T>, idx: number) => (
                 <TableHead
@@ -164,7 +164,16 @@ export function Table<T>({
               Array.from({ length: 5 }).map((_, rowIdx) => (
                 <TableRow key={rowIdx} className="border-zinc-100 h-12">
                   {columns.map((_, colIdx) => (
-                    <TableCell key={colIdx} className={colIdx === 0 ? "pl-4" : colIdx === columns.length - 1 ? "pr-4" : ""}>
+                    <TableCell
+                      key={colIdx}
+                      className={
+                        colIdx === 0
+                          ? "pl-4"
+                          : colIdx === columns.length - 1
+                            ? "pr-4"
+                            : ""
+                      }
+                    >
                       <div className="h-2 w-full bg-zinc-100 rounded-full animate-pulse" />
                     </TableCell>
                   ))}
