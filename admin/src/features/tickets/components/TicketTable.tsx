@@ -41,8 +41,8 @@ export function TicketTable() {
     {
       header: "Seat",
       accessor: (t) => (
-        <span className="font-bold text-[11px] text-zinc-900 tracking-tight">
-          {t.seatNumber ? `Seat ${t.seatNumber}` : "Pending"}
+        <span className="font-semibold text-[11px] text-zinc-600 tracking-tight">
+          {t.seatNumber ? t.seatNumber : "Pending"}
         </span>
       ),
     },
@@ -74,12 +74,11 @@ export function TicketTable() {
       header: "Price",
       align: "right",
       accessor: (t) => (
-        <div className="flex items-center justify-end gap-1 px-1.5 py-0.5 bg-zinc-50 border border-zinc-200 rounded text-zinc-900 w-fit ml-auto">
-          <Wallet size={10} className="text-zinc-300" />
-          <span className="text-[11px] font-bold tracking-tight">
+        <div className="flex items-center justify-end gap-1 text-accent-blue w-fit ml-auto">
+          <span className="text-[12px] font-bold tracking-tight">
             {Number(t.price).toLocaleString()}
           </span>
-          <span className="text-[9px] font-medium text-zinc-400 ml-0.5 uppercase tracking-tighter">
+          <span className="text-[9px] font-semibold ml-0.5">
             IQD
           </span>
         </div>

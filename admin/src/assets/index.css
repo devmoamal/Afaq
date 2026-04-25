@@ -5,7 +5,8 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --font-sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  --font-sans:
+    system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
 
   --color-primary: #0063fc;
   --color-primary-dark: #0056e0;
@@ -27,8 +28,12 @@
   --animate-progress-loop: progress-loop 2s infinite linear;
 
   @keyframes progress-loop {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(300%); }
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(300%);
+    }
   }
 }
 
@@ -38,17 +43,20 @@
     --surface: #fdfdfd;
     --surface-hover: #f4f4f5;
     --border: #e4e4e7;
-    
+
     /* Absolute Black for Maximum Contrast */
     --text-primary: #000000;
     --text-secondary: #000000aa;
-    
+
     /* Global Shadow Restoration */
     --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
     --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    --shadow-md:
+      0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg:
+      0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-xl:
+      0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
     --shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / 0.5);
 
     /* Shadcn defaults for Light Mode - Primary is Blue, Text is Black */
@@ -67,7 +75,7 @@
     --accent: oklch(0.97 0 0);
     --accent-foreground: oklch(0.145 0 0);
     --destructive: oklch(0.577 0.245 27.325);
-    --border: oklch(0.922 0 0);
+    --border: oklch(0.94 0 0);
     --input: oklch(0.922 0 0);
     --ring: oklch(0.48 0.19 260);
     --radius: 0.5rem;
@@ -86,7 +94,10 @@
     margin: 0;
   }
 
-  h1, h2, h3, h4 {
+  h1,
+  h2,
+  h3,
+  h4 {
     @apply font-semibold;
     letter-spacing: -0.01em !important;
   }
@@ -121,7 +132,8 @@
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+  --font-sans:
+    system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -163,15 +175,15 @@
 }
 
 .dark {
-    --background: oklch(1 0 0);
-    --foreground: oklch(0.48 0.19 260);
-    --card: oklch(1 0 0);
-    --card-foreground: oklch(0.48 0.19 260);
-    --popover: oklch(1 0 0);
-    --popover-foreground: oklch(0.48 0.19 260);
-    --primary: oklch(0.48 0.19 260);
-    --primary-foreground: oklch(0.985 0 0);
-    --border: oklch(0.922 0 0);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.48 0.19 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.48 0.19 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.48 0.19 260);
+  --primary: oklch(0.48 0.19 260);
+  --primary-foreground: oklch(0.985 0 0);
+  --border: oklch(0.922 0 0);
 }
 
 @media print {

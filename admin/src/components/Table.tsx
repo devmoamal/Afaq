@@ -82,7 +82,7 @@ export function Table<T>({
                 value={search.value}
                 onChange={(e) => search.onChange(e.target.value)}
                 placeholder={search.placeholder || "Search records..."}
-                className="w-full h-9 pl-9 pr-4 bg-white border border-zinc-200 rounded-lg text-[12px] font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-accent-blue/5 focus:border-accent-blue transition-all"
+                className="w-full h-9 pl-9 pr-4 bg-white border border-zinc-200 rounded-lg text-[11px] font-medium placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-accent-blue/5 focus:border-accent-blue transition-all"
               />
             </div>
           )}
@@ -92,7 +92,7 @@ export function Table<T>({
               <select
                 value={statusFilter.value}
                 onChange={(e) => statusFilter.onChange(e.target.value)}
-                className="h-9 px-3 bg-white border border-zinc-200 rounded-lg text-[11px] font-bold text-zinc-600 focus:outline-none focus:ring-2 focus:ring-accent-blue/5 focus:border-accent-blue transition-all"
+                className="h-9 px-3 bg-white border border-zinc-200 rounded-lg text-[11px] font-medium text-zinc-600 focus:outline-none focus:ring-2 focus:ring-accent-blue/5 focus:border-accent-blue transition-all"
               >
                 <option value="">All Status</option>
                 {statusFilter.options.map((opt) => (
@@ -106,7 +106,7 @@ export function Table<T>({
             {sort && (
               <button
                 onClick={sort.onToggle}
-                className="flex items-center gap-2 px-3 h-9 bg-white border border-zinc-200 rounded-lg text-[11px] font-bold text-zinc-600 hover:bg-zinc-50 transition-all active:scale-95"
+                className="flex items-center gap-2 px-3 h-9 bg-white border border-zinc-200 rounded-lg text-[11px] font-medium text-zinc-600 hover:bg-zinc-50 transition-all active:scale-95"
               >
                 {sort.order === "asc" ? (
                   <>
@@ -183,7 +183,7 @@ export function Table<T>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-32 text-center text-zinc-400 font-bold text-[10px] uppercase tracking-widest"
+                  className="h-32 text-center text-zinc-400 font-medium text-[11px]"
                 >
                   {emptyMessage}
                 </TableCell>
@@ -224,7 +224,7 @@ export function Table<T>({
 
         {pagination && pagination.totalPages > 1 && (
           <div className="flex items-center justify-between px-4 py-3 border-t border-zinc-100 bg-zinc-50/30">
-            <p className="text-[10px] font-bold text-zinc-400 tracking-widest uppercase">
+            <p className="text-[11px] font-medium text-zinc-400">
               Page {pagination.page} of {pagination.totalPages}
             </p>
             <div className="flex items-center gap-2">

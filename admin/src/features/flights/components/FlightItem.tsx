@@ -34,7 +34,7 @@ export function FlightItem({
               <div className="flex flex-col justify-center">
                 <Badge
                   variant="outline"
-                  className="w-fit text-[9px] font-bold border-emerald-100 bg-emerald-50 text-emerald-600 mb-0.5 h-3.5 px-1.5 rounded-full uppercase tracking-wider"
+                  className="w-fit text-[9px] font-medium border-emerald-100 bg-emerald-50 text-emerald-600 mb-0.5 h-3.5 px-1.5 rounded-full"
                 >
                   Active
                 </Badge>
@@ -73,7 +73,7 @@ export function FlightItem({
                 <span className="text-lg font-bold text-zinc-900 tracking-tight leading-none">
                   {flight.trip.from}
                 </span>
-                <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mt-1">
+                <span className="text-[10px] font-medium text-zinc-400 mt-1">
                   Departure
                 </span>
               </div>
@@ -86,7 +86,7 @@ export function FlightItem({
                 <span className="text-lg font-bold text-zinc-900 tracking-tight leading-none">
                   {flight.trip.to}
                 </span>
-                <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-widest mt-1">
+                <span className="text-[10px] font-medium text-zinc-400 mt-1">
                   Arrival
                 </span>
               </div>
@@ -94,7 +94,7 @@ export function FlightItem({
 
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-zinc-100">
               <div className="space-y-0.5">
-                <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                <p className="text-[10px] font-medium text-zinc-400 flex items-center gap-1.5">
                   <Calendar size={10} /> Schedule
                 </p>
                 <p className="text-[11px] font-bold text-zinc-800">
@@ -110,7 +110,7 @@ export function FlightItem({
                 </p>
               </div>
               <div className="space-y-0.5">
-                <p className="text-[9px] font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
+                <p className="text-[10px] font-medium text-zinc-400 flex items-center gap-1.5">
                   <Clock size={10} /> Status
                 </p>
                 <p className="text-[11px] font-bold text-emerald-600">
@@ -127,7 +127,7 @@ export function FlightItem({
               <span className="text-zinc-900 font-bold tracking-tight leading-none">
                 {flight.aircraft.model}
               </span>
-              <span className="text-[8px] text-zinc-400 font-bold uppercase tracking-widest leading-none mt-1">
+              <span className="text-[10px] text-zinc-400 font-medium leading-none mt-1">
                 Asset Reference
               </span>
             </div>
@@ -137,7 +137,7 @@ export function FlightItem({
               <span className="text-zinc-900 font-bold tracking-tight leading-none">
                 ${flight.price.toLocaleString()}
               </span>
-              <span className="text-[8px] text-zinc-400 font-bold uppercase tracking-widest leading-none mt-1">
+              <span className="text-[10px] text-zinc-400 font-medium leading-none mt-1">
                 Price
               </span>
             </div>

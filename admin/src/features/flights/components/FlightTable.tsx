@@ -155,7 +155,7 @@ export function FlightTable({ onEdit, actions }: FlightTableProps) {
           <Badge
             variant="outline"
             className={cn(
-              "text-[9px] font-bold uppercase tracking-wider h-5 px-1.5 rounded-md",
+              "text-[9px] font-medium h-5 px-1.5 rounded-md",
               status === FLIGHT_STATUSES.SCHEDULED && "bg-blue-50 text-blue-600 border-blue-100",
               status === FLIGHT_STATUSES.FLYING && "bg-purple-50 text-purple-600 border-purple-100",
               status === FLIGHT_STATUSES.AWAITING_ARRIVAL && "bg-indigo-50 text-indigo-600 border-indigo-100",
@@ -236,7 +236,7 @@ export function FlightTable({ onEdit, actions }: FlightTableProps) {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-9 pl-8 pr-3 bg-white border border-zinc-200 rounded-lg text-[11px] font-bold text-zinc-600 outline-none focus:ring-1 focus:ring-accent-blue focus:border-accent-blue transition-all appearance-none min-w-[120px] cursor-pointer hover:bg-zinc-50"
+                className="h-9 pl-8 pr-3 bg-white border border-zinc-200 rounded-lg text-[11px] font-medium text-zinc-600 outline-none focus:ring-1 focus:ring-accent-blue focus:border-accent-blue transition-all appearance-none min-w-[120px] cursor-pointer hover:bg-zinc-50"
               >
                 <option value="">All Statuses</option>
                 <option value={FLIGHT_STATUSES.SCHEDULED}>Scheduled</option>
@@ -251,7 +251,7 @@ export function FlightTable({ onEdit, actions }: FlightTableProps) {
             <Button
               size="sm"
               onClick={() => setIsBookingOpen(true)}
-              className="h-9 px-4 bg-black text-white hover:bg-zinc-800 font-bold text-[11px] gap-2 rounded-lg active:scale-95 transition-all"
+              className="h-9 px-4 bg-black text-white hover:bg-zinc-800 font-medium text-[11px] gap-2 rounded-lg active:scale-95 transition-all"
             >
               <TicketPlus size={14} /> New Booking
             </Button>

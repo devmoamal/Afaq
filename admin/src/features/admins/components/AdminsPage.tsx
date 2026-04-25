@@ -182,7 +182,7 @@ export function AdminsPage() {
           isOwner && (
             <Button
               size="sm"
-              className="h-9 px-4 bg-accent-blue text-white hover:bg-accent-blue/90 font-bold text-[11px] gap-2 rounded-lg active:scale-95 transition-all"
+              className="h-9 px-4 bg-accent-blue text-white hover:bg-accent-blue/90 font-medium text-[11px] gap-2 rounded-lg active:scale-95 transition-all"
               onClick={() =>
                 openModal(<CreateAdminForm />, { title: "New administrator" })
               }
