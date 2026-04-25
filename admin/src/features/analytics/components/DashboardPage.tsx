@@ -35,23 +35,32 @@ function StatCard({
   const isPositive = (percentage || 0) >= 0;
 
   return (
-    <Card className="bg-white border-zinc-100/80 rounded-3xl p-5 border shadow-none transition-all hover:border-accent-blue/20">
-      <div className="flex items-center justify-between mb-3">
-        <div className="w-8 h-8 rounded-xl bg-zinc-50 flex items-center justify-center border border-zinc-100">
-          <Icon size={14} className="text-zinc-400" />
+    <Card className="bg-white border-zinc-100 rounded-2xl p-6 border shadow-none relative overflow-hidden group hover:border-zinc-200 transition-all">
+      <div className="flex justify-between items-start mb-4">
+        <span className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest leading-none">
+          {label}
+        </span>
+        <div className="text-zinc-300 group-hover:text-zinc-400 transition-colors">
+          <Icon size={16} strokeWidth={2.5} />
         </div>
-        {percentage !== undefined && (
-          <span className={cn(
-            "text-[10px] font-bold px-2 py-0.5 rounded-full border",
-            isPositive ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-red-50 text-red-600 border-red-100"
-          )}>
-            {isPositive ? "+" : ""}{percentage}%
-          </span>
-        )}
       </div>
-      <div className="flex flex-col">
-        <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">{label}</span>
-        <h3 className="text-2xl font-bold text-zinc-900 tracking-tighter mt-0.5">{value}</h3>
+      
+      <div className="space-y-1">
+        <h3 className="text-3xl font-black text-zinc-900 tracking-tighter leading-none">
+          {value}
+        </h3>
+        {percentage !== undefined && (
+          <div className="flex items-center gap-1.5 pt-1">
+             <div className={cn(
+               "flex items-center gap-0.5 text-[10px] font-black tracking-tight",
+               isPositive ? "text-emerald-500" : "text-red-500"
+             )}>
+                <TrendingUp className={cn("size-3", !isPositive && "rotate-180")} strokeWidth={3} />
+                <span>{isPositive ? "+" : ""}{percentage}%</span>
+             </div>
+             <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">vs last week</span>
+          </div>
+        )}
       </div>
     </Card>
   );
@@ -78,75 +87,75 @@ export function DashboardPage() {
   if (loading) return null;
 
   return (
-    <div className="p-8 bg-[#fcfcfc] min-h-screen space-y-8 animate-fade-in">
+    <div className="p-8 bg-[#fafafa] min-h-screen space-y-8 animate-fade-in font-sans">
       <header className="flex items-center justify-between">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Analytics</h1>
-          <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.2em]">Operational Overview</p>
+        <div className="space-y-1">
+          <h1 className="text-3xl font-black tracking-tight text-zinc-900 leading-none">Dashboard</h1>
+          <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-[0.3em]">Platform overview • Last 14 days</p>
         </div>
         <Button
           variant="outline"
           size="sm"
           onClick={() => refetch()}
-          className="rounded-xl bg-white border-zinc-200 h-9 px-4 gap-2 text-xs font-bold text-zinc-600 shadow-sm transition-all active:scale-95"
+          className="rounded-xl bg-white border-zinc-200 h-9 px-4 gap-2 text-[11px] font-bold text-zinc-600 transition-all active:scale-95 border hover:bg-zinc-50"
         >
-          <RefreshCcw size={12} className={cn(loading && "animate-spin")} />
-          Sync
+          <RefreshCcw size={13} className={cn(loading && "animate-spin")} strokeWidth={2.5} />
+          Refresh
         </Button>
       </header>
 
+      {/* Top Stats */}
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <StatCard 
-          label="Revenue" 
-          value={(data?.totalRevenue || 0).toLocaleString()} 
+          label="Total Revenue" 
+          value={`$${(data?.totalRevenue || 0).toLocaleString()}`} 
           icon={DollarSign}
           percentage={data?.percentages?.revenue}
         />
         <StatCard 
-          label="Bookings" 
+          label="Total Bookings" 
           value={data?.totalBookings || 0} 
           icon={BookOpen}
           percentage={data?.percentages?.bookings}
         />
         <StatCard 
-          label="Flights" 
+          label="Active Flights" 
           value={data?.totalFlights || 0} 
           icon={Plane}
           percentage={data?.percentages?.flights}
         />
         <StatCard 
-          label="Aircrafts" 
+          label="Total Aircrafts" 
           value={data?.totalAircrafts || 0} 
           icon={Activity}
         />
       </section>
 
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="bg-white border-zinc-100 rounded-[2rem] p-6 border shadow-none overflow-hidden">
-          <div className="flex items-center justify-between mb-8 px-2">
+      {/* Charts Grid */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* New Bookings Chart */}
+        <Card className="bg-white border-zinc-100 rounded-2xl p-6 border shadow-none overflow-hidden flex flex-col">
+          <div className="flex items-center justify-between mb-8">
             <div>
-              <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Revenue Growth</h4>
-              <p className="text-lg font-bold text-zinc-900 tracking-tight mt-0.5">Financial Trends</p>
+              <h4 className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">New Bookings</h4>
+              <p className="text-[10px] font-medium text-zinc-400 mt-1">Daily reservations (last 14 days)</p>
             </div>
-            <div className="w-10 h-10 rounded-2xl bg-blue-50 flex items-center justify-center text-accent-blue">
-              <TrendingUp size={18} />
-            </div>
+            <p className="text-xl font-black text-blue-600 tracking-tighter">
+              {Math.max(...(data?.trends?.bookings || [0]))}
+            </p>
           </div>
-          <div className="h-[280px] w-full">
+          <div className="h-[200px] w-full mt-auto">
             <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={formatChartData(data?.trends?.revenue || [])}>
+              <AreaChart data={formatChartData(data?.trends?.bookings || [])}>
                 <defs>
-                  <linearGradient id="colorRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0063fc" stopOpacity={0.08} />
-                    <stop offset="95%" stopColor="#0063fc" stopOpacity={0} />
+                  <linearGradient id="colorBlue" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#2563eb" stopOpacity={0.1} />
+                    <stop offset="95%" stopColor="#2563eb" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <XAxis 
                   dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 9, fill: "#a1a1aa", fontWeight: "700" }}
-                  dy={10}
+                  hide
                 />
                 <Tooltip
                   contentStyle={{ border: "none", borderRadius: "12px", boxShadow: "0 10px 25px -5px rgba(0,0,0,0.05)", fontSize: "10px", fontWeight: "700" }}
@@ -154,62 +163,140 @@ export function DashboardPage() {
                 <Area 
                   type="monotone" 
                   dataKey="value" 
-                  stroke="#0063fc" 
+                  stroke="#2563eb" 
                   strokeWidth={2.5} 
-                  fill="url(#colorRev)" 
+                  fill="url(#colorBlue)" 
                   animationDuration={1500}
                 />
               </AreaChart>
             </ResponsiveContainer>
           </div>
+          <div className="flex justify-between mt-2 px-1">
+             <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">{formatChartData(data?.trends?.bookings || [])[0]?.name}</span>
+             <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">{formatChartData(data?.trends?.bookings || [])?.slice(-1)[0]?.name}</span>
+          </div>
         </Card>
 
-        <Card className="bg-white border-zinc-100 rounded-[2rem] p-6 border shadow-none overflow-hidden">
-          <div className="flex items-center justify-between mb-8 px-2">
+        {/* Tickets Issued Chart */}
+        <Card className="bg-white border-zinc-100 rounded-2xl p-6 border shadow-none overflow-hidden flex flex-col">
+          <div className="flex items-center justify-between mb-8">
             <div>
-              <h4 className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Booking Volume</h4>
-              <p className="text-lg font-bold text-zinc-900 tracking-tight mt-0.5">Daily Reservations</p>
+              <h4 className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">Tickets Issued</h4>
+              <p className="text-[10px] font-medium text-zinc-400 mt-1">Daily tickets (last 14 days)</p>
             </div>
-            <div className="w-10 h-10 rounded-2xl bg-zinc-50 flex items-center justify-center text-zinc-400">
-              <Activity size={18} />
-            </div>
+            <p className="text-xl font-black text-purple-600 tracking-tighter">
+               {Math.max(...(data?.trends?.tickets || [0]))}
+            </p>
           </div>
-          <div className="h-[280px] w-full">
+          <div className="h-[200px] w-full mt-auto">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={formatChartData(data?.trends?.bookings || [])}>
+              <AreaChart data={formatChartData(data?.trends?.tickets || [])}>
+                <defs>
+                  <linearGradient id="colorPurple" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.1} />
+                    <stop offset="95%" stopColor="#8b5cf6" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
                 <XAxis 
                   dataKey="name" 
-                  axisLine={false} 
-                  tickLine={false} 
-                  tick={{ fontSize: 9, fill: "#a1a1aa", fontWeight: "700" }}
-                  dy={10}
+                  hide
                 />
-                <Bar dataKey="value" fill="#18181b" radius={[4, 4, 4, 4]} barSize={12} />
+                <Tooltip
+                  contentStyle={{ border: "none", borderRadius: "12px", boxShadow: "0 10px 25px -5px rgba(0,0,0,0.05)", fontSize: "10px", fontWeight: "700" }}
+                />
+                <Area 
+                  type="monotone" 
+                  dataKey="value" 
+                  stroke="#8b5cf6" 
+                  strokeWidth={2.5} 
+                  fill="url(#colorPurple)" 
+                  animationDuration={1500}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex justify-between mt-2 px-1">
+             <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">{formatChartData(data?.trends?.tickets || [])[0]?.name}</span>
+             <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">{formatChartData(data?.trends?.tickets || [])?.slice(-1)[0]?.name}</span>
+          </div>
+        </Card>
+
+        {/* Revenue Performance Chart */}
+        <Card className="bg-white border-zinc-100 rounded-2xl p-6 border shadow-none overflow-hidden flex flex-col">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h4 className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">Revenue Flow</h4>
+              <p className="text-[10px] font-medium text-zinc-400 mt-1">Unique daily earnings (last 14 days)</p>
+            </div>
+            <p className="text-xl font-black text-orange-500 tracking-tighter">
+              {Math.max(...(data?.trends?.revenue || [0]))}
+            </p>
+          </div>
+          <div className="h-[200px] w-full mt-auto">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={formatChartData(data?.trends?.revenue || [])}>
+                <defs>
+                  <linearGradient id="colorOrange" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#f97316" stopOpacity={0.1} />
+                    <stop offset="95%" stopColor="#f97316" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <XAxis 
+                  dataKey="name" 
+                  hide
+                />
+                <Tooltip
+                  contentStyle={{ border: "none", borderRadius: "12px", boxShadow: "0 10px 25px -5px rgba(0,0,0,0.05)", fontSize: "10px", fontWeight: "700" }}
+                />
+                <Area 
+                  type="monotone" 
+                  dataKey="value" 
+                  stroke="#f97316" 
+                  strokeWidth={2.5} 
+                  fill="url(#colorOrange)" 
+                  animationDuration={1500}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+          <div className="flex justify-between mt-2 px-1">
+             <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">{formatChartData(data?.trends?.revenue || [])[0]?.name}</span>
+             <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">{formatChartData(data?.trends?.revenue || [])?.slice(-1)[0]?.name}</span>
+          </div>
+        </Card>
+
+        {/* Bar Revenue Chart */}
+        <Card className="bg-white border-zinc-100 rounded-2xl p-6 border shadow-none overflow-hidden flex flex-col">
+          <div className="flex items-center justify-between mb-8">
+            <div>
+              <h4 className="text-[11px] font-bold text-zinc-400 uppercase tracking-widest">Revenue</h4>
+              <p className="text-[10px] font-medium text-zinc-400 mt-1">Daily earnings (last 14 days)</p>
+            </div>
+            <p className="text-xl font-black text-emerald-500 tracking-tighter">
+               ${(data?.trends?.revenue?.slice(-1)[0] || 0).toLocaleString()}
+            </p>
+          </div>
+          <div className="h-[200px] w-full mt-auto px-2">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={formatChartData(data?.trends?.revenue || [])}>
+                <Tooltip
+                  cursor={{ fill: '#f8fafc' }}
+                  contentStyle={{ border: "none", borderRadius: "12px", boxShadow: "0 10px 25px -5px rgba(0,0,0,0.05)", fontSize: "10px", fontWeight: "700" }}
+                />
+                <Bar 
+                  dataKey="value" 
+                  fill="#10b981" 
+                  radius={[2, 2, 0, 0]} 
+                  barSize={6} 
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
+          <div className="flex justify-between mt-2 px-1">
+             <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">{formatChartData(data?.trends?.revenue || [])[0]?.name}</span>
+             <span className="text-[9px] font-bold text-zinc-400 uppercase tracking-tighter">{formatChartData(data?.trends?.revenue || [])?.slice(-1)[0]?.name}</span>
+          </div>
         </Card>
-      </section>
-
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="bg-white border-zinc-100 rounded-3xl p-6 border shadow-none flex items-center gap-4">
-           <div className="w-10 h-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
-              <Activity size={18} />
-           </div>
-           <div>
-              <p className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest leading-none">Status</p>
-              <p className="text-sm font-bold text-zinc-900 mt-1">Systems Nominal</p>
-           </div>
-        </Card>
-        {/* Placeholder for more minimal charts or info */}
-        <div className="lg:col-span-2 grid grid-cols-2 gap-6">
-           <div className="h-20 bg-zinc-50/50 rounded-3xl border border-zinc-100 border-dashed flex items-center justify-center">
-              <span className="text-[9px] font-bold text-zinc-300 uppercase tracking-widest">Live Network Link</span>
-           </div>
-           <div className="h-20 bg-zinc-50/50 rounded-3xl border border-zinc-100 border-dashed flex items-center justify-center">
-              <span className="text-[9px] font-bold text-zinc-300 uppercase tracking-widest">Fleet Monitoring</span>
-           </div>
-        </div>
       </section>
     </div>
   );
