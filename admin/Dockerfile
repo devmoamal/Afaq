@@ -11,7 +11,7 @@ COPY server/package.json ./server/
 COPY shared/package.json ./shared/
 
 # Install dependencies (ensure devDependencies like Vite are included)
-RUN NODE_ENV=development
+RUN bun install --frozen-lockfile
 
 # Copy source
 COPY shared ./shared

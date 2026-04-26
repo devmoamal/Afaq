@@ -8,6 +8,4 @@ const pool = new Pool({
   options: `-c timezone=${env.TZ}`,
 });
 
-const db = drizzle(pool, { schema });
-
-export default db;
+export const db = drizzle(pool, { schema });
