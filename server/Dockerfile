@@ -15,7 +15,7 @@ COPY shared/package.json ./shared/
 
 # Install ONLY server dependencies
 ENV NODE_ENV=development
-RUN bun install --filter=server --frozen-lockfile
+RUN bun install --filter=@afaq/server --frozen-lockfile
 
 # Copy source code
 COPY shared ./shared

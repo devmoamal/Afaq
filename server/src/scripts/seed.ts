@@ -1,7 +1,7 @@
 import { adminsTable } from "@/db/schema";
 import bcrypt from "bcryptjs";
 import { logger } from "@/lib/logger";
-import db from "@/db";
+import { db } from "@/db";
 
 async function createAdmin() {
   logger.info("🚀 Creating default admin user...");
