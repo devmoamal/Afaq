@@ -4,7 +4,7 @@ import { sql } from "drizzle-orm";
 
 export const analyticsRepository = {
   async getBaseStats() {
-    const [result] = await db.execute(sql`
+    const { rows } = await db.execute(sql`
       SELECT 
         (SELECT COUNT(*) FROM ${adminsTable})::int as "totalUsers",
         (SELECT COUNT(*) FROM ${bookingsTable})::int as "totalBookings",
@@ -12,11 +12,11 @@ export const analyticsRepository = {
         (SELECT COALESCE(SUM(CAST(total_price AS NUMERIC)), 0) FROM ${bookingsTable})::float as "totalRevenue",
         (SELECT COUNT(*) FROM ${aircraftsTable})::int as "totalAircrafts"
     `);
-    return result as any;
+    return rows[0] as any;
   },
 
   async getDailyTrends(days: number = 14) {
-    const dailyBookings = await db.execute(sql`
+    const { rows: dailyBookings } = await db.execute(sql`
       SELECT 
         DATE(created_at) as date,
         COUNT(*)::int as count
@@ -26,7 +26,7 @@ export const analyticsRepository = {
       ORDER BY date ASC
     `);
 
-    const dailyRevenue = await db.execute(sql`
+    const { rows: dailyRevenue } = await db.execute(sql`
       SELECT 
         DATE(created_at) as date,
         SUM(CAST(total_price AS NUMERIC))::float as revenue
@@ -36,7 +36,7 @@ export const analyticsRepository = {
       ORDER BY date ASC
     `);
 
-    const dailyTickets = await db.execute(sql`
+    const { rows: dailyTickets } = await db.execute(sql`
       SELECT 
         DATE(created_at) as date,
         COUNT(*)::int as count
@@ -57,12 +57,12 @@ export const analyticsRepository = {
     const start = `NOW() - INTERVAL '${days + offsetDays} days'`;
     const end = offsetDays > 0 ? `NOW() - INTERVAL '${offsetDays} days'` : `NOW()`;
 
-    const [result] = await db.execute(sql`
+    const { rows } = await db.execute(sql`
       SELECT 
         (SELECT COUNT(*)::float FROM ${bookingsTable} WHERE created_at >= ${sql.raw(start)} AND created_at < ${sql.raw(end)}) as bookings,
         (SELECT COALESCE(SUM(CAST(total_price AS NUMERIC)), 0)::float FROM ${bookingsTable} WHERE created_at >= ${sql.raw(start)} AND created_at < ${sql.raw(end)}) as revenue,
         (SELECT COUNT(*)::float FROM ${flightsTable} WHERE created_at >= ${sql.raw(start)} AND created_at < ${sql.raw(end)}) as flights
     `);
-    return result as any;
+    return rows[0] as any;
   }
 };
