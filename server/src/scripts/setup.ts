@@ -1,12 +1,9 @@
+import { env } from "@/config/env.config";
 import { execSync } from "child_process";
 import { Client } from "pg";
 
 async function setup() {
-  const dbUrl = process.env.POSTGRESQL_URL;
-  if (!dbUrl) {
-    console.error("❌ POSTGRESQL_URL environment variable is not set.");
-    process.exit(1);
-  }
+  const dbUrl = env.POSTGRESQL_URL;
 
   const url = new URL(dbUrl);
   const dbName = url.pathname.slice(1); // remove leading slash

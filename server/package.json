@@ -11,6 +11,8 @@
     "db:generate": "bunx drizzle-kit generate",
     "db:migrate": "bunx drizzle-kit migrate",
     "db:push": "bunx drizzle-kit push",
+    "db:drop": "bun run src/scripts/db-drop.ts",
+    "db:reset": "bun run db:drop && bun run setup",
     "db:studio": "bunx drizzle-kit studio",
     "seed": "bun run src/scripts/seed.ts"
   },

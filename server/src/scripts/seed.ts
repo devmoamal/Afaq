@@ -16,6 +16,7 @@ async function createAdmin() {
       .values({
         email: email,
         password: hashedPassword,
+        role: "Owner",
         name: "Muslim Sabah",
       })
       .onConflictDoNothing()
